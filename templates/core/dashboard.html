@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}Dashboard — EBABIL FORCE{% endblock %}
+
+{% block topbar_title %}Dashboard — Proje Genel Bakis{% endblock %}
+
+{% block content %}
+
+<!-- ── Metric Cards ── -->
+<section style="margin-bottom: 2rem;">
+    <div class="grid grid-6">
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.source_files }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="file-code" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-cyan);"></i>
+                Kaynak Dosya
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.tests }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="test-tubes" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-green);"></i>
+                Test
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.constraints }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="shield-check" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-amber);"></i>
+                Kisit
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.design_vars }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="variable" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-purple);"></i>
+                Tasarim Degiskeni
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.loc }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="code-2" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-blue);"></i>
+                Satir Kod ({% term "LOC" %})
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" data-target="{{ stats.phases }}">0</div>
+            <div class="metric-label">
+                <i data-lucide="layers" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;color:var(--accent-cyan);"></i>
+                Faz
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Pipeline Flow ── -->
+<section style="margin-bottom: 2rem;">
+    <div class="hud-card">
+        <div class="hud-card-title">
+            <i data-lucide="workflow" style="width:16px;height:16px;"></i>
+            {% term "Pipeline" "Pipeline Akisi" %}
+        </div>
+        <div class="pipeline-flow">
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="box" style="width:20px;height:20px;color:var(--accent-cyan);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "DesignVector" %}</div>
+                <div class="pipeline-node-model">124 degisken</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="pentagon" style="width:20px;height:20px;color:var(--accent-purple);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "GeometryBuilder" %}</div>
+                <div class="pipeline-node-model">3D geometri</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="wind" style="width:20px;height:20px;color:var(--accent-blue);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "VLM" "VLMSolver" %}</div>
+                <div class="pipeline-node-model">aerodinamik</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="weight" style="width:20px;height:20px;color:var(--accent-amber);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "WeightEstimator" %}</div>
+                <div class="pipeline-node-model">yapisal agirlik</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="target" style="width:20px;height:20px;color:var(--accent-red);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "FitnessEvaluator" %}</div>
+                <div class="pipeline-node-model">89 kisit</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="brain" style="width:20px;height:20px;color:var(--accent-green);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "NSGA-II" "NSGAOptimizer" %}</div>
+                <div class="pipeline-node-model">NSGA-II / III</div>
+            </div>
+            <div class="pipeline-arrow"><i data-lucide="chevron-right"></i></div>
+            <div class="pipeline-node">
+                <div style="margin-bottom:0.35rem;">
+                    <i data-lucide="cuboid" style="width:20px;height:20px;color:var(--accent-cyan);"></i>
+                </div>
+                <div class="pipeline-node-name">{% term "CAD" "CAD + Report" %}</div>
+                <div class="pipeline-node-model">{% term "STEP" %} / PDF</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Phase Status ── -->
+<section style="margin-bottom: 2rem;">
+    <div class="hud-card">
+        <div class="hud-card-title">
+            <i data-lucide="layers" style="width:16px;height:16px;"></i>
+            Faz Durumu
+        </div>
+        <div class="grid grid-3">
+            {% for phase in phases %}
+            <div class="phase-card">
+                <div class="phase-number">{{ phase.number }}</div>
+                <div class="phase-name">Faz {{ phase.number }}: {{ phase.name }}</div>
+                <div style="margin-bottom: 0.75rem;">
+                    {% if phase.status == "completed" %}
+                    <span class="badge badge-success">
+                        <i data-lucide="check-circle" style="width:12px;height:12px;"></i>
+                        Tamamlandi
+                    </span>
+                    {% elif phase.status == "in_progress" %}
+                    <span class="badge badge-warning">
+                        <i data-lucide="loader" style="width:12px;height:12px;"></i>
+                        Devam Ediyor
+                    </span>
+                    {% else %}
+                    <span class="badge badge-muted">
+                        <i data-lucide="clock" style="width:12px;height:12px;"></i>
+                        Planli
+                    </span>
+                    {% endif %}
+                </div>
+                {% if phase.constraint_range %}
+                <div class="phase-meta">
+                    <span>
+                        <i data-lucide="shield-check" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:2px;"></i>
+                        {{ phase.constraint_range }}
+                    </span>
+                    <span>
+                        <i data-lucide="test-tubes" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:2px;"></i>
+                        {{ phase.test_count }} test
+                    </span>
+                    <span>
+                        <i data-lucide="boxes" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:2px;"></i>
+                        {{ phase.constraint_count }} kisit
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--text-muted);">
+                <i data-lucide="inbox" style="width:32px;height:32px;margin-bottom:0.5rem;display:inline-block;"></i>
+                <div>Henuz faz verisi yuklenmedi.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ── Project Progress Widget ── -->
+{% if progress_modules %}
+<section style="margin-bottom: 2rem;">
+    <div class="hud-card">
+        <div class="hud-card-title">
+            <i data-lucide="bar-chart-3" style="width:16px;height:16px;"></i>
+            Proje Ilerleme (%{{ progress_pct }})
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;">
+            {% for mod in progress_modules %}
+            <div style="padding:0.75rem;background:var(--bg-input);border-radius:var(--radius);border:1px solid var(--border-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                    <span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">{{ mod.get_module_display }}</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;{% if mod.completion_pct >= 80 %}color:var(--accent-green);{% elif mod.completion_pct >= 40 %}color:var(--accent-amber);{% else %}color:var(--accent-red);{% endif %}">
+                        %{{ mod.completion_pct|floatformat:0 }}
+                    </span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" style="width:{{ mod.completion_pct }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align:right;margin-top:0.75rem;">
+            <a href="/runner/progress/" style="font-size:0.72rem;color:var(--accent-cyan);text-decoration:none;">
+                Tum modulleri goruntule →
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Recent Runs ── -->
+<section style="margin-bottom: 2rem;">
+    <div class="hud-card">
+        <div class="hud-card-title">
+            <i data-lucide="history" style="width:16px;height:16px;"></i>
+            Son Optimizasyon Calismalari
+        </div>
+        {% if recent_runs %}
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Calisma Adi</th>
+                        <th>Durum</th>
+                        <th>Nesil</th>
+                        <th>Olusturulma</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for run in recent_runs %}
+                    <tr>
+                        <td style="font-weight:600; color:var(--text-primary);">
+                            <i data-lucide="rocket" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:6px;color:var(--accent-cyan);"></i>
+                            {{ run.name }}
+                        </td>
+                        <td>
+                            {% if run.status == "completed" %}
+                            <span class="badge badge-success">
+                                <i data-lucide="check-circle" style="width:12px;height:12px;"></i>
+                                Tamamlandi
+                            </span>
+                            {% elif run.status == "running" %}
+                            <span class="badge badge-info">
+                                <i data-lucide="loader" style="width:12px;height:12px;"></i>
+                                Calisiyor
+                            </span>
+                            {% elif run.status == "failed" %}
+                            <span class="badge badge-danger">
+                                <i data-lucide="x-circle" style="width:12px;height:12px;"></i>
+                                Basarisiz
+                            </span>
+                            {% elif run.status == "queued" %}
+                            <span class="badge badge-muted">
+                                <i data-lucide="clock" style="width:12px;height:12px;"></i>
+                                Sirada
+                            </span>
+                            {% elif run.status == "cancelled" %}
+                            <span class="badge badge-danger">
+                                <i data-lucide="ban" style="width:12px;height:12px;"></i>
+                                Iptal
+                            </span>
+                            {% else %}
+                            <span class="badge badge-muted">
+                                <i data-lucide="settings" style="width:12px;height:12px;"></i>
+                                Yapilandiriliyor
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="font-family:var(--font-mono); color:var(--accent-cyan);">
+                            {{ run.current_generation }} / {{ run.max_generations }}
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:0.8rem;">
+                            {{ run.created_at|date:"d M Y H:i" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+            <i data-lucide="rocket" style="width:40px;height:40px;margin-bottom:0.75rem;display:inline-block;opacity:0.4;"></i>
+            <div style="font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                Henuz calisma yok
+            </div>
+            <div style="font-size: 0.8rem;">
+                Optimizasyon calismasi baslatmak icin
+                <a href="/runner/configure/" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Optimizasyon Calistir</a>
+                sayfasini ziyaret edin.
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

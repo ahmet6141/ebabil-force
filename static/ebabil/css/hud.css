@@ -1,0 +1,285 @@
+/* ══════════════════════════════════════════════════════════════
+   EBABIL FORCE — HUD (Heads-Up Display) Components
+   Futuristik endustriyel gostergeler ve efektler
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── HUD Card with scan line ── */
+.hud-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--glow-cyan);
+}
+
+.hud-card::before {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    animation: hud-scan 4s linear infinite;
+    opacity: 0.6;
+}
+
+@keyframes hud-scan {
+    0%   { top: -2px; opacity: 0; }
+    5%   { opacity: 0.6; }
+    95%  { opacity: 0.6; }
+    100% { top: calc(100% + 2px); opacity: 0; }
+}
+
+.hud-card-title {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hud-card-title::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ── Gauge ── */
+.gauge {
+    background: radial-gradient(ellipse at center, var(--bg-card) 0%, var(--bg-void) 100%);
+    border: 2px solid rgba(0, 240, 255, 0.2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glow-strong), inset 0 0 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    padding: 1.5rem 1rem;
+    position: relative;
+}
+
+.gauge::after {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 240, 255, 0.1);
+    pointer-events: none;
+}
+
+.gauge-value {
+    font-family: var(--font-mono);
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 20px var(--accent-cyan-dim);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.gauge-unit {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.gauge-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 0.75rem;
+}
+
+/* ── Status Indicator ── */
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+}
+
+.status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+.status-dot.running { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+.status-dot.completed { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+.status-dot.failed { background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
+.status-dot.pending { background: var(--text-muted); }
+
+.status-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.status-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+}
+
+/* ── HUD Progress ── */
+.hud-progress {
+    background: var(--bg-void);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    position: relative;
+}
+
+.hud-progress-bar {
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.75rem 0;
+}
+
+.hud-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    position: relative;
+    transition: width 0.8s ease;
+}
+
+.hud-progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -2px; bottom: -2px;
+    width: 20px;
+    background: var(--accent-cyan);
+    border-radius: 999px;
+    box-shadow: 0 0 15px var(--accent-cyan), 0 0 30px var(--accent-cyan-dim);
+    animation: glow-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.hud-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+}
+
+.hud-progress-labels span:first-child { color: var(--accent-cyan); }
+.hud-progress-labels span:last-child { color: var(--text-muted); }
+
+/* ── Constraint Status Bars ── */
+.constraint-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    font-size: 0.8rem;
+}
+
+.constraint-status-name {
+    width: 100px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.constraint-status-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.constraint-status-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s;
+}
+.constraint-status-fill.ok { background: var(--accent-green); }
+.constraint-status-fill.partial { background: var(--accent-amber); }
+.constraint-status-fill.fail { background: var(--accent-red); }
+
+.constraint-status-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    width: 50px;
+    text-align: right;
+}
+
+/* ── Pipeline Flow ── */
+.pipeline-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 1rem 0;
+}
+
+.pipeline-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    text-align: center;
+    min-width: 120px;
+    transition: all 0.3s;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pipeline-node:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: var(--glow-cyan);
+}
+
+.pipeline-node.optional {
+    border-style: dashed;
+    opacity: 0.7;
+}
+
+.pipeline-node-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.pipeline-node-model {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    margin-top: 0.25rem;
+}
+
+.pipeline-arrow {
+    color: var(--accent-cyan);
+    font-size: 1.25rem;
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+    opacity: 0.5;
+}

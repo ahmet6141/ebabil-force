@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Veri Modelleri — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Veri Modelleri{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Veri Modelleri
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        {% term "Pipeline" %} boyunca veri tasimada kullanilan {{ data_models.count }} veri modeli.
+    </p>
+</div>
+
+{% for dm in data_models %}
+<div class="card" style="margin-bottom: 1.5rem;">
+    <!-- Model Header -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); font-family: var(--font-mono);">
+                {{ dm.name }}
+            </span>
+            {% if dm.model_type == "pydantic" %}
+            <span class="badge badge-success">{% term "Pydantic" %}</span>
+            {% elif dm.model_type == "dataclass" %}
+            <span class="badge badge-info">Dataclass</span>
+            {% elif dm.model_type == "enum" %}
+            <span class="badge badge-warning">Enum</span>
+            {% else %}
+            <span class="badge badge-muted">{{ dm.model_type }}</span>
+            {% endif %}
+            <span class="badge badge-muted">{{ dm.field_count }} alan</span>
+        </div>
+        <span class="source-ref">{{ dm.source_file }}{% if dm.source_line %}<span class="line-num">:{{ dm.source_line }}</span>{% endif %}</span>
+    </div>
+
+    <!-- Description -->
+    <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem;">{{ dm.description }}</p>
+    {% if dm.purpose %}
+    <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.75rem;">
+        <span style="font-weight: 600;">Amac:</span> {{ dm.purpose }}
+    </p>
+    {% endif %}
+    {% if dm.used_by_modules %}
+    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;">
+        <span style="font-weight: 600;">Kullanildigi moduller:</span> {{ dm.used_by_modules }}
+    </p>
+    {% endif %}
+
+    <!-- Fields Table -->
+    {% if dm.fields_list.all %}
+    <details style="margin-top: 0.5rem;">
+        <summary style="cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.1em; padding: 0.5rem 0; user-select: none;">
+            Alanlar ({{ dm.fields_list.count }})
+        </summary>
+        <div style="overflow-x: auto; margin-top: 0.5rem;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Alan Adi</th>
+                        <th>Tip</th>
+                        <th>Varsayilan</th>
+                        <th>Opsiyonel</th>
+                        <th>Aciklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field in dm.fields_list.all %}
+                    <tr>
+                        <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-cyan);">
+                            {{ field.name }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">
+                            {{ field.field_type }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.8rem;">
+                            {% if field.default_value %}
+                            <span style="color: var(--accent-amber);">{{ field.default_value }}</span>
+                            {% else %}
+                            <span style="color: var(--text-muted);">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if field.is_optional %}
+                            <span class="badge badge-warning" style="font-size: 0.6rem;">Opsiyonel</span>
+                            {% else %}
+                            <span class="badge badge-success" style="font-size: 0.6rem;">Zorunlu</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                            {% if field.description %}{{ field.description }}{% else %}<span style="color: var(--text-muted);">-</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% endif %}
+</div>
+{% empty %}
+<div class="card">
+    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+        Henuz veri modeli yuklenmedi.
+    </p>
+</div>
+{% endfor %}
+{% endblock %}

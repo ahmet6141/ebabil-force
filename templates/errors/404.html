@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — HEDEF BULUNAMADI — EBABIL FORCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #050810;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                linear-gradient(rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+            background-size: 40px 40px;
+            overflow: hidden;
+        }
+        .error-container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .error-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8rem;
+            font-weight: 800;
+            color: transparent;
+            background: linear-gradient(135deg, #00f0ff, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            line-height: 1;
+            text-shadow: 0 0 80px rgba(0, 240, 255, 0.3);
+            animation: glitch-flicker 3s ease-in-out infinite;
+        }
+        @keyframes glitch-flicker {
+            0%, 100% { opacity: 1; }
+            92% { opacity: 1; }
+            93% { opacity: 0.3; }
+            94% { opacity: 1; }
+            95% { opacity: 0.5; }
+            96% { opacity: 1; }
+        }
+        .error-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #00f0ff;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-top: 1rem;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+        .error-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 1rem;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+        .error-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #2a3344;
+            margin-top: 2rem;
+            letter-spacing: 0.1em;
+        }
+        .error-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .error-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            border: 2px solid #00f0ff;
+            color: #00f0ff;
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
+        }
+        .error-btn:hover {
+            background: #00f0ff;
+            color: #050810;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.15), 0 0 60px rgba(0, 240, 255, 0.07);
+        }
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            animation: scan-move 4s linear infinite;
+            opacity: 0.4;
+            z-index: 0;
+        }
+        @keyframes scan-move {
+            0% { top: -2px; }
+            100% { top: 100vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="error-container">
+        <div class="error-code">404</div>
+        <div class="error-title">HEDEF BULUNAMADI</div>
+        <div class="error-desc">
+            Aradiginiz sayfa bu koordinatlarda bulunamadi.
+            Navigasyon sistemini kullanarak kontrol merkezine donebilirsiniz.
+        </div>
+        <div class="error-meta">
+            EBABIL FORCE &bull; OTONOM JET UCAV KONTROL MERKEZI
+        </div>
+        <div class="error-actions">
+            <a href="/" class="error-btn">KONTROL MERKEZINE DON</a>
+        </div>
+    </div>
+</body>
+</html>

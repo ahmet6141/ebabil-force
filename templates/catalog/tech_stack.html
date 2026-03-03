@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Teknoloji Yigini — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Teknoloji Yigini{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Teknoloji Yigini
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Projede kullanilan {{ total_count }} teknoloji ve kutuphane, kategorilere gore gruplanmis.
+    </p>
+</div>
+
+{% for category in tech_categories %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>{{ category.name }}</span>
+        <span class="badge badge-info">{{ category.count }}</span>
+    </div>
+    <div class="grid grid-3">
+        {% for tech in category.technologies %}
+        <div class="card" style="padding: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">{{ tech.name }}</span>
+                {% if tech.is_optional %}
+                <span class="badge badge-warning" style="font-size: 0.6rem;">Opsiyonel</span>
+                {% else %}
+                <span class="badge badge-success" style="font-size: 0.6rem;">Zorunlu</span>
+                {% endif %}
+            </div>
+            {% if tech.version_spec %}
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+                {{ tech.version_spec }}
+            </div>
+            {% endif %}
+            <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.75rem;">
+                {{ tech.purpose }}
+            </p>
+            {% if tech.pip_package %}
+            <div style="margin-bottom: 0.5rem;">
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; background: var(--bg-void); color: var(--text-secondary); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border-default);">
+                    pip install {{ tech.pip_package }}
+                </span>
+            </div>
+            {% endif %}
+            {% if tech.used_in_modules %}
+            <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.5rem;">
+                <span style="font-weight: 600;">Kullanildigi moduller:</span>
+                {{ tech.used_in_modules }}
+            </div>
+            {% endif %}
+            {% if tech.doc_url %}
+            <div style="margin-top: 0.5rem;">
+                <a href="{{ tech.doc_url }}" target="_blank" rel="noopener" style="font-size: 0.75rem; color: var(--accent-cyan); text-decoration: none;">
+                    <i data-lucide="external-link" style="width: 12px; height: 12px; display: inline;"></i>
+                    Dokumantasyon
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+        Henuz teknoloji verisi yuklenmedi.
+    </p>
+</div>
+{% endfor %}
+{% endblock %}

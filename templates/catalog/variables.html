@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Tasarim Degiskenleri — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Tasarim Degiskenleri{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Tasarim Degiskenleri
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Toplam {{ total_count }} tasarim degiskeni, kategorilere gore gruplanmis.
+    </p>
+</div>
+
+{% for category in categories %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>{{ category.name }}</span>
+        <span class="badge badge-info">{{ category.count }} degisken</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Isim</th>
+                    <th>Gosterim</th>
+                    <th>Alt Sinir</th>
+                    <th>Ust Sinir</th>
+                    <th>Birim</th>
+                    <th>Tip</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for var in category.variables %}
+                <tr>
+                    <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-cyan);">
+                        {{ var.name }}
+                    </td>
+                    <td style="font-weight: 500; color: var(--text-primary);">{{ var.display_name }}</td>
+                    <td style="font-family: var(--font-mono);">
+                        {% if var.lower_bound is not None %}{{ var.lower_bound }}{% else %}<span style="color: var(--text-muted);">-</span>{% endif %}
+                    </td>
+                    <td style="font-family: var(--font-mono);">
+                        {% if var.upper_bound is not None %}{{ var.upper_bound }}{% else %}<span style="color: var(--text-muted);">-</span>{% endif %}
+                    </td>
+                    <td style="color: var(--text-muted);">
+                        {% if var.unit %}{{ var.unit }}{% else %}-{% endif %}
+                    </td>
+                    <td>
+                        {% if var.is_ucav_only %}
+                        <span class="badge badge-warning">{% term "UCAV" %}</span>
+                        {% else %}
+                        <span class="badge badge-muted">Genel</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+        Henuz degisken verisi yuklenmedi.
+    </p>
+</div>
+{% endfor %}
+{% endblock %}

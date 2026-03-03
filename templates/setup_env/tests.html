@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}Test Sonuclari — EBABIL FORCE{% endblock %}
+{% block topbar_title %}TEST SONUCLARI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .test-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 1200px) {
+        .test-summary { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pass-rate-bar {
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .pass-rate-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    .pass-rate-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+    .pass-rate-value {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent-green);
+    }
+    .pass-bar-bg {
+        height: 8px;
+        background: var(--bg-input);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+    .pass-bar-fg {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+        transition: width 0.8s ease;
+    }
+    .suite-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .suite-bar-bg {
+        width: 60px;
+        height: 4px;
+        background: var(--bg-input);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+    .suite-bar-fg {
+        height: 100%;
+        border-radius: 999px;
+    }
+    .suite-bar-fg.all-pass { background: var(--accent-green); }
+    .suite-bar-fg.has-fail { background: var(--accent-red); }
+    .suite-bar-fg.has-skip { background: var(--accent-amber); }
+    .last-result-box {
+        margin-top: 1.5rem;
+    }
+    .last-result-text {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        background: var(--bg-void);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Summary Metrics -->
+<div class="test-summary">
+    <div class="metric-card">
+        <div class="metric-value" style="color: var(--accent-green);">{{ summary.total_passed }}</div>
+        <div class="metric-label">Basarili</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" style="color: var(--accent-red);">{{ summary.total_failed }}</div>
+        <div class="metric-label">Basarisiz</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" style="color: var(--accent-amber);">{{ summary.total_skipped }}</div>
+        <div class="metric-label">Atlanan</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ summary.total_tests }}</div>
+        <div class="metric-label">Toplam Test</div>
+    </div>
+</div>
+
+<!-- Pass Rate Bar -->
+<div class="pass-rate-bar">
+    <div class="pass-rate-header">
+        <span class="pass-rate-label">Basari Orani</span>
+        <span class="pass-rate-value">% {{ summary.pass_rate }}</span>
+    </div>
+    <div class="pass-bar-bg">
+        <div class="pass-bar-fg" style="width: {{ summary.pass_rate }}%;"></div>
+    </div>
+</div>
+
+<!-- Test Suite Table -->
+<div class="hud-card">
+    <div class="hud-card-title">TEST PAKETLERI</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Paket</th>
+                <th>Modul</th>
+                <th>Basarili</th>
+                <th>Basarisiz</th>
+                <th>Atlanan</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for suite in summary.suites %}
+            <tr>
+                <td style="color: var(--text-primary); font-weight: 600;">
+                    {{ suite.name }}
+                </td>
+                <td style="font-family: var(--font-mono); font-size: 0.8rem;">
+                    {{ suite.module }}
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--accent-green);">
+                    {{ suite.passed }}
+                </td>
+                <td style="font-family: var(--font-mono); color: {% if suite.failed > 0 %}var(--accent-red){% else %}var(--text-muted){% endif %};">
+                    {{ suite.failed }}
+                </td>
+                <td style="font-family: var(--font-mono); color: {% if suite.skipped > 0 %}var(--accent-amber){% else %}var(--text-muted){% endif %};">
+                    {{ suite.skipped }}
+                </td>
+                <td>
+                    {% if suite.failed > 0 %}
+                    <span class="badge badge-danger">BASARISIZ</span>
+                    {% elif suite.skipped > 0 %}
+                    <span class="badge badge-warning">ATLAMALI</span>
+                    {% else %}
+                    <span class="badge badge-success">BASARILI</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Last Result -->
+<div class="last-result-box">
+    <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">
+        Son Test Ciktisi
+    </div>
+    <div class="last-result-text">
+        $ pytest --tb=short<br>
+        {{ summary.last_result }}
+    </div>
+</div>
+{% endblock %}

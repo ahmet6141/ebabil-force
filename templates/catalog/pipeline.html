@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Pipeline Akisi — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Pipeline Akisi{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        {% term "Pipeline" "Pipeline Akisi" %}
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Tasarim vektorunden nihai ciktilara kadar olan islem hatti.
+        Her asama bir oncekinin ciktisini girdi olarak alir.
+    </p>
+</div>
+
+<!-- Horizontal Pipeline Flow Overview -->
+{% if stages %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Akis Ozeti</div>
+    <div class="pipeline-flow">
+        {% for stage in stages %}
+        <div class="pipeline-node{% if stage.is_optional %} optional{% endif %}">
+            <div class="pipeline-node-name">{{ stage.order }}. {{ stage.name }}</div>
+            <div class="pipeline-node-model">{{ stage.output_model }}</div>
+        </div>
+        {% if not forloop.last %}
+        <div class="pipeline-arrow">&rarr;</div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Detailed Vertical Pipeline -->
+<div style="position: relative;">
+    <!-- Vertical line -->
+    <div style="position: absolute; left: 24px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--accent-cyan), var(--accent-purple)); opacity: 0.3;"></div>
+
+    {% for stage in stages %}
+    <div style="display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.5rem; position: relative;">
+        <!-- Order Circle -->
+        <div style="width: 50px; height: 50px; background: var(--bg-card); border: 2px solid {% if stage.is_optional %}var(--border-default){% else %}var(--accent-cyan){% endif %}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 2;">
+            <span style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: {% if stage.is_optional %}var(--text-muted){% else %}var(--accent-cyan){% endif %};">
+                {{ stage.order }}
+            </span>
+        </div>
+
+        <!-- Stage Card -->
+        <div class="hud-card" style="flex: 1;">
+            <div class="hud-card-title">
+                {{ stage.name }}
+                {% if stage.is_optional %}
+                <span class="badge badge-muted" style="margin-left: 0.5rem;">Opsiyonel</span>
+                {% endif %}
+            </div>
+
+            <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem;">{{ stage.description }}</p>
+
+            <div class="grid grid-2" style="gap: 1rem;">
+                <!-- Input/Output -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 0.75rem;">
+                    <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">
+                        Veri Akisi
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.8rem;">
+                        <span style="color: var(--accent-amber);">{{ stage.input_model }}</span>
+                        <span style="color: var(--text-muted);">&rarr;</span>
+                        <span style="color: var(--accent-green);">{{ stage.output_model }}</span>
+                    </div>
+                </div>
+
+                <!-- Source -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 0.75rem;">
+                    <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">
+                        Kaynak
+                    </div>
+                    <div>
+                        <span class="source-ref">{{ stage.source_file }}</span>
+                    </div>
+                    {% if stage.key_class %}
+                    <div style="margin-top: 0.4rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan);">
+                        {{ stage.key_class }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not forloop.last %}
+    <!-- Arrow between stages -->
+    <div style="display: flex; justify-content: center; margin: -0.5rem 0 -0.5rem 24px; position: relative; z-index: 1;">
+        <div style="color: var(--accent-cyan); opacity: 0.4; font-size: 1.5rem;">
+            <i data-lucide="arrow-down" style="width: 20px; height: 20px;"></i>
+        </div>
+    </div>
+    {% endif %}
+    {% empty %}
+    <div class="card">
+        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+            Henuz pipeline verisi yuklenmedi.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

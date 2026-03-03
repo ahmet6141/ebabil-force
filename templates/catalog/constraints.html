@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Kisitlar — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Optimizasyon Kisitlari{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Optimizasyon Kisitlari
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Toplam {{ constraints|length }} kisit listeleniyor. Kod, isim veya aciklamaya gore arama yapabilirsiniz.
+    </p>
+</div>
+
+<!-- Search Box -->
+<form method="get" action="">
+    {% if group_filter %}
+    <input type="hidden" name="group" value="{{ group_filter }}">
+    {% endif %}
+    <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text"
+               name="q"
+               class="search-input"
+               placeholder="Kisit ara... (kod, isim veya aciklama)"
+               value="{{ search_query }}">
+    </div>
+</form>
+
+<!-- Group Filter Buttons -->
+<div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;">
+    <a href="{% url 'catalog:constraints' %}{% if search_query %}?q={{ search_query }}{% endif %}"
+       class="btn {% if not group_filter %}btn-primary{% else %}btn-outline{% endif %}"
+       style="font-size: 0.75rem; padding: 0.4rem 1rem;">
+        Tumu
+    </a>
+    {% for group_key, group_label in groups %}
+    <a href="{% url 'catalog:constraints' %}?group={{ group_key }}{% if search_query %}&q={{ search_query }}{% endif %}"
+       class="btn {% if group_filter == group_key %}btn-primary{% else %}btn-outline{% endif %}"
+       style="font-size: 0.75rem; padding: 0.4rem 1rem;">
+        {{ group_label }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Constraint Map Link -->
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'catalog:constraint_map' %}" class="btn btn-outline" style="font-size: 0.8rem;">
+        <i data-lucide="grid-3x3" style="width: 14px; height: 14px;"></i>
+        Kisit Haritasini Gor
+    </a>
+</div>
+
+<!-- Constraints Table -->
+<div class="card">
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kod</th>
+                    <th>Isim</th>
+                    <th>Grup</th>
+                    <th>Formul</th>
+                    <th>Esik</th>
+                    <th>Durum</th>
+                    <th>Kaynak</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in constraints %}
+                <tr{% if not c.is_active %} style="opacity: 0.6;"{% endif %}>
+                    <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan); white-space: nowrap;">
+                        {{ c.code }}
+                    </td>
+                    <td style="font-weight: 600; color: var(--text-primary);">
+                        {{ c.name }}
+                        {% if c.inactive_reason %}
+                        <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem;">{{ c.inactive_reason }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ c.get_group_display }}</span>
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 0.75rem; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {% if c.formula_display %}{{ c.formula_display }}{% else %}{{ c.formula }}{% endif %}
+                    </td>
+                    <td style="font-size: 0.8rem; white-space: nowrap;">
+                        {% if c.threshold_value %}
+                        <span style="font-family: var(--font-mono);">{{ c.threshold_value }}</span>
+                        {% if c.threshold_unit %}<span style="color: var(--text-muted);"> {{ c.threshold_unit }}</span>{% endif %}
+                        {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if c.is_active %}
+                        <span class="badge badge-success">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-muted">Pasif</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="source-ref">
+                            {{ c.source_file|truncatechars:25 }}
+                            {% if c.source_line %}<span class="line-num">:{{ c.source_line }}</span>{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        Aramaniza uygun kisit bulunamadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

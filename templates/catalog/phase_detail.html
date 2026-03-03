@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Faz {{ phase.number }}: {{ phase.name }} — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Faz {{ phase.number }}: {{ phase.name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: 1.5rem; font-size: 0.8rem;">
+    <a href="{% url 'catalog:phases' %}" style="color: var(--accent-cyan); text-decoration: none;">Fazlar</a>
+    <span style="color: var(--text-muted); margin: 0 0.5rem;">/</span>
+    <span style="color: var(--text-secondary);">Faz {{ phase.number }}</span>
+</div>
+
+<!-- Phase Header -->
+<div class="hud-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+        <div>
+            <div style="font-family: var(--font-mono); font-size: 3rem; font-weight: 900; color: rgba(0, 240, 255, 0.2); line-height: 1;">
+                {{ phase.number }}
+            </div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">
+                {{ phase.name }}
+            </h1>
+            {% if phase.name_en %}
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">{{ phase.name_en }}</div>
+            {% endif %}
+        </div>
+        <div>
+            {% if phase.status == "completed" %}
+            <span class="badge badge-success">Tamamlandi</span>
+            {% elif phase.status == "in_progress" %}
+            <span class="badge badge-warning">Devam Ediyor</span>
+            {% else %}
+            <span class="badge badge-muted">Planli</span>
+            {% endif %}
+        </div>
+    </div>
+    <p style="color: var(--text-secondary); margin-top: 1rem; line-height: 1.8;">{{ phase.description }}</p>
+
+    <!-- Phase Meta -->
+    <div class="grid grid-4" style="margin-top: 1.5rem;">
+        <div class="metric-card">
+            <div class="metric-value" style="font-size: 1.5rem;">{{ phase.constraint_count }}</div>
+            <div class="metric-label">Kisit</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" style="font-size: 1.5rem;">{{ phase.test_count }}</div>
+            <div class="metric-label">Test</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" style="font-size: 1.5rem;">{{ modules.count }}</div>
+            <div class="metric-label">Modul</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" style="font-size: 1.1rem;">
+                {% if phase.constraint_range %}{{ phase.constraint_range }}{% else %}-{% endif %}
+            </div>
+            <div class="metric-label">Kisit Araligi</div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Deliverables -->
+{% if phase.key_deliverables %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Temel Ciktilar</div>
+    <div style="color: var(--text-secondary); line-height: 1.8; white-space: pre-line;">{{ phase.key_deliverables }}</div>
+</div>
+{% endif %}
+
+<!-- Modules -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Moduller ({{ modules.count }})</div>
+    {% if modules %}
+    <div class="grid grid-3">
+        {% for module in modules %}
+        <a href="{% url 'catalog:module_detail' module.pk %}" style="text-decoration: none;">
+            <div class="card" style="padding: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <i data-lucide="{{ module.icon }}" style="width: 16px; height: 16px; color: var(--accent-cyan);"></i>
+                    <span style="font-weight: 700; color: var(--text-primary); font-size: 0.85rem;">{{ module.display_name }}</span>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">{{ module.pbs_code }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    {{ module.file_count }} dosya &bull; {{ module.total_loc }} satir
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">Bu faza ait modul bulunmuyor.</p>
+    {% endif %}
+</div>
+
+<!-- Constraints Table -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Kisitlar ({{ constraints.count }})</div>
+    {% if constraints %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kod</th>
+                    <th>Isim</th>
+                    <th>Grup</th>
+                    <th>Formul</th>
+                    <th>Durum</th>
+                    <th>Kaynak</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in constraints %}
+                <tr>
+                    <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan);">{{ c.code }}</td>
+                    <td style="font-weight: 600; color: var(--text-primary);">{{ c.name }}</td>
+                    <td>
+                        <span class="badge badge-info">{{ c.get_group_display }}</span>
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 0.75rem;">{{ c.formula|truncatechars:60 }}</td>
+                    <td>
+                        {% if c.is_active %}
+                        <span class="badge badge-success">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-muted">Pasif</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="source-ref">
+                            {{ c.source_file|truncatechars:30 }}
+                            {% if c.source_line %}<span class="line-num">:{{ c.source_line }}</span>{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">Bu faza ait kisit bulunmuyor.</p>
+    {% endif %}
+</div>
+
+<!-- Tests -->
+{% if tests %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Testler ({{ tests.count }})</div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Tip</th>
+                    <th>Dosya</th>
+                    <th>Test Sayisi</th>
+                    <th>Sonuc</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-primary);">{{ test.name }}</td>
+                    <td><span class="badge badge-info">{{ test.get_test_type_display }}</span></td>
+                    <td><span class="source-ref">{{ test.file_path|truncatechars:40 }}</span></td>
+                    <td style="font-family: var(--font-mono);">{{ test.test_count }}</td>
+                    <td>
+                        {% if test.last_result == "passed" %}
+                        <span class="badge badge-success">Basarili</span>
+                        {% elif test.last_result == "failed" %}
+                        <span class="badge badge-danger">Basarisiz</span>
+                        {% else %}
+                        <span class="badge badge-muted">{{ test.last_result }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Audit Result -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Audit Sonucu</div>
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+        {% if phase.audit_result == "BASARILI" %}
+        <span class="badge badge-success" style="font-size: 0.85rem; padding: 0.4rem 1rem;">{{ phase.audit_result }}</span>
+        {% elif phase.audit_result == "BASARISIZ" %}
+        <span class="badge badge-danger" style="font-size: 0.85rem; padding: 0.4rem 1rem;">{{ phase.audit_result }}</span>
+        {% else %}
+        <span class="badge badge-warning" style="font-size: 0.85rem; padding: 0.4rem 1rem;">{{ phase.audit_result }}</span>
+        {% endif %}
+    </div>
+    {% if phase.audit_notes %}
+    <div style="color: var(--text-secondary); line-height: 1.8; white-space: pre-line;">{{ phase.audit_notes }}</div>
+    {% endif %}
+</div>
+
+<!-- Back Link -->
+<div style="margin-top: 2rem;">
+    <a href="{% url 'catalog:phases' %}" class="btn btn-outline">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        Tum Fazlar
+    </a>
+</div>
+{% endblock %}

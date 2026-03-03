@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Proje Genel Bakis — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Proje Genel Bakis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div style="text-align: center; padding: 3rem 1rem 2rem; margin-bottom: 2rem;">
+    <div style="font-size: 0.7rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.3em; margin-bottom: 0.75rem;">
+        Auto Engineering
+    </div>
+    <h1 style="font-size: 2.5rem; font-weight: 900; letter-spacing: 0.1em; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem;">
+        EBABIL FORCE
+    </h1>
+    <div style="font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem;">
+        Kod Adi: AE-UCAV
+    </div>
+    <p style="font-size: 1.1rem; color: var(--text-secondary); max-width: 700px; margin: 1rem auto 0;">
+        Otonom Jet {% term "UCAV" %} Cok-Disiplinli Tasarim Optimizasyonu ve Dijital Muhendislik Platformu
+    </p>
+</div>
+
+<!-- Key Metrics Row -->
+<div class="grid grid-6" style="margin-bottom: 3rem;">
+    <div class="metric-card">
+        <div class="metric-value">{{ phase_count }}</div>
+        <div class="metric-label">Gelistirme Fazi</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ module_count }}</div>
+        <div class="metric-label">Yazilim Modulu</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ constraint_count }}</div>
+        <div class="metric-label">Aktif Kisit</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ variable_count }}</div>
+        <div class="metric-label">Tasarim Degiskeni</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ test_count }}</div>
+        <div class="metric-label">Test Senaryosu</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ tech_count }}</div>
+        <div class="metric-label">Teknoloji</div>
+    </div>
+</div>
+
+<!-- Proje Nedir? -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Proje Nedir?</div>
+    <div style="line-height: 1.8; color: var(--text-secondary);">
+        <p style="margin-bottom: 1rem;">
+            EBABIL FORCE, F-22 Raptor sinifi performans hedeflerine sahip otonom bir jet insansiz hava aracinin
+            (UCAV) cok-disiplinli tasarim optimizasyonunu gerceklestiren kapsamli bir dijital muhendislik
+            platformudur. Proje, aerodinamik, yapisal analiz, itki, stealth, kontrol ve muharebe sistemlerini
+            butunlesik bir sekilde ele alarak, 124'den fazla tasarim degiskeni ve 89 kisit uzerinden
+            evrimsel optimizasyon algoritmasi ({% term "NSGA-II" %} / Differential Evolution) ile en uygun UCAV
+            konfigurasyonunu bulmaktadir.
+        </p>
+        <p style="margin-bottom: 1rem;">
+            Sistem, tasarim vektorunden baslayarak sirasiyla aerodinamik katsayi hesaplama, yapisal agirlik
+            tahmini, itki-yakit analizi, {% term "RCS" %}/{% term "Stealth" "stealth" %} degerlendirmesi, kontrol yuzey boyutlandirmasi ve
+            muharebe etkinlik skorlamasi adimlarini otomatik olarak isletir. Her adim, fizik tabanli
+            modeller ve ampirik korelasyonlarla desteklenmekte, sonuclar {% term "Pydantic" %} veri modelleri ile
+            tip-guvenli bir sekilde tasimmaktadir.
+        </p>
+        <p>
+            Nihai ciktilar arasinda detayli performans raporlari, {% term "Pareto" %}-optimal cozum kumeleri, {% term "STEP" %}
+            formatinda 3B {% term "CAD" %} modelleri ve uretilebilirlik (DFM) analizleri yer almaktadir. Platform,
+            9 fazli bir gelistirme sureci izlemis olup her faz bagimsiz audit ve dogrulamadan
+            gecmistir.
+        </p>
+    </div>
+</div>
+
+<!-- Pipeline Section -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">{% term "Pipeline" "Pipeline Akisi" %}</div>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Tasarim vektorunden nihai ciktilara kadar olan veri akis hattinin ozeti.
+        Her asama bir oncekinin ciktisini girdi olarak alir.
+    </p>
+    {% if pipeline_stages %}
+    <div class="pipeline-flow">
+        {% for stage in pipeline_stages %}
+        <div class="pipeline-node{% if stage.is_optional %} optional{% endif %}">
+            <div class="pipeline-node-name">{{ stage.name }}</div>
+            <div class="pipeline-node-model">{{ stage.input_model }} &rarr; {{ stage.output_model }}</div>
+        </div>
+        {% if not forloop.last %}
+        <div class="pipeline-arrow">&rarr;</div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic;">Pipeline verileri henuz yuklenmedi.</p>
+    {% endif %}
+    <div style="margin-top: 1rem; text-align: right;">
+        <a href="{% url 'catalog:pipeline' %}" class="btn btn-outline" style="font-size: 0.8rem;">
+            <i data-lucide="git-branch" style="width: 14px; height: 14px;"></i>
+            Tam Pipeline Goruntule
+        </a>
+    </div>
+</div>
+
+<!-- UCAV Modulleri -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">UCAV Yazilim Modulleri</div>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Platformun temel muhendislik hesaplama modulleri.
+    </p>
+    <div class="grid grid-3">
+        {% for module in modules %}
+        <a href="{% url 'catalog:module_detail' module.pk %}" style="text-decoration: none;">
+            <div class="card" style="padding: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                    <i data-lucide="{{ module.icon }}" style="width: 20px; height: 20px; color: var(--accent-cyan);"></i>
+                    <span style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">{{ module.display_name }}</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">{{ module.pbs_code }}</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.5;">
+                    {{ module.description|truncatewords:20 }}
+                </p>
+            </div>
+        </a>
+        {% empty %}
+        <p style="color: var(--text-muted); font-style: italic;">Modul verileri henuz yuklenmedi.</p>
+        {% endfor %}
+    </div>
+    <div style="margin-top: 1.5rem; text-align: right;">
+        <a href="{% url 'catalog:modules' %}" class="btn btn-outline" style="font-size: 0.8rem;">
+            <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
+            Tum Moduller
+        </a>
+    </div>
+</div>
+
+<!-- F-22 Sinifi Performans Hedefleri -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">F-22 Sinifi Performans Hedefleri</div>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Bu UCAV, F-22 Raptor'un temel performans metriklerini referans alarak tasarlanmaktadir.
+        Boyut olarak daha kucuk ancak insansiz avantaji ile karsilastirmali performans hedefleri
+        belirlenmistir.
+    </p>
+    {% if f22_highlights %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Parametre</th>
+                <th>F-22 Raptor</th>
+                <th>Bu UCAV</th>
+                <th>Birim</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in f22_highlights %}
+            <tr>
+                <td style="font-weight: 600; color: var(--text-primary);">{{ item.parameter }}</td>
+                <td>{{ item.f22_value }}</td>
+                <td style="color: var(--accent-cyan);">{{ item.ucav_target }}</td>
+                <td style="color: var(--text-muted);">{{ item.unit }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic;">Karsilastirma verileri henuz yuklenmedi.</p>
+    {% endif %}
+    <div style="margin-top: 1.5rem; text-align: right;">
+        <a href="{% url 'catalog:f22' %}" class="btn btn-outline" style="font-size: 0.8rem;">
+            <i data-lucide="bar-chart-3" style="width: 14px; height: 14px;"></i>
+            Tam Karsilastirma Tablosu
+        </a>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    <a href="{% url 'catalog:phases' %}" class="btn btn-outline" style="justify-content: center;">
+        <i data-lucide="git-commit" style="width: 16px; height: 16px;"></i>
+        Fazlar
+    </a>
+    <a href="{% url 'catalog:constraints' %}" class="btn btn-outline" style="justify-content: center;">
+        <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+        Kisitlar
+    </a>
+    <a href="{% url 'catalog:variables' %}" class="btn btn-outline" style="justify-content: center;">
+        <i data-lucide="variable" style="width: 16px; height: 16px;"></i>
+        Degiskenler
+    </a>
+    <a href="{% url 'catalog:architecture' %}" class="btn btn-outline" style="justify-content: center;">
+        <i data-lucide="network" style="width: 16px; height: 16px;"></i>
+        Mimari
+    </a>
+</div>
+{% endblock %}

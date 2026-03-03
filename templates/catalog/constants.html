@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Fiziksel Sabitler — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Fiziksel Sabitler ve Parametreler{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Fiziksel Sabitler ve Parametreler
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Projede kullanilan {{ total_count }} fiziksel sabit ve parametre siniri, kategorilere gore gruplanmis.
+    </p>
+</div>
+
+{% for category in constant_categories %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>{{ category.name }}</span>
+        <span class="badge badge-info">{{ category.count }}</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Isim</th>
+                    <th>Deger</th>
+                    <th>Birim</th>
+                    <th>Aciklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for const in category.constants %}
+                <tr>
+                    <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-cyan);">
+                        {{ const.name }}
+                    </td>
+                    <td style="font-family: var(--font-mono); color: var(--text-primary); font-weight: 500;">
+                        {{ const.value }}
+                    </td>
+                    <td style="color: var(--text-muted);">
+                        {% if const.unit %}{{ const.unit }}{% else %}-{% endif %}
+                    </td>
+                    <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                        {% if const.description %}{{ const.description }}{% else %}<span style="color: var(--text-muted);">-</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+        Henuz sabit verisi yuklenmedi.
+    </p>
+</div>
+{% endfor %}
+{% endblock %}

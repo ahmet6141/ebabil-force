@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}{{ run.name }} — Durum — EBABIL FORCE{% endblock %}
+{% block topbar_title %}OPTIMIZASYON DURUMU{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+    .run-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+    }
+    .run-meta {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+    }
+    .run-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .status-section { margin-bottom: 1.5rem; }
+    .gauges-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1200px) {
+        .gauges-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .chart-container {
+        position: relative;
+        height: 320px;
+    }
+    .constraint-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .action-bar {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        align-items: center;
+    }
+    .progress-gen-label {
+        font-family: var(--font-mono);
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--accent-cyan);
+        text-shadow: 0 0 15px var(--accent-cyan-dim);
+    }
+    .progress-gen-label .total {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    .progress-pct {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Run Name & Meta -->
+<div class="status-header">
+    <div>
+        <div class="run-name">{{ run.name }}</div>
+        <div class="run-meta" style="margin-top: 0.5rem;">
+            <span><i data-lucide="cpu" style="width:14px;height:14px;"></i> {{ run.get_algorithm_display|default:run.algorithm|upper }}</span>
+            <span><i data-lucide="users" style="width:14px;height:14px;"></i> Pop: {{ run.population_size }}</span>
+            <span><i data-lucide="repeat" style="width:14px;height:14px;"></i> Gen: {{ run.max_generations }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-section">
+    <div class="status-bar">
+        <span class="status-dot {{ status_css }}"></span>
+        <span class="status-text">{{ run.get_status_display|upper }}</span>
+        <span class="status-meta">
+            <i data-lucide="clock" style="width:14px;height:14px;margin-right:0.25rem;"></i>
+            Gecen: {{ elapsed_str }}
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            {% term "ETA" "ETA" %}: {{ eta_str }}
+        </span>
+    </div>
+</div>
+
+<!-- HUD PROGRESS BAR -->
+<div class="status-section">
+    <div class="hud-progress">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div class="progress-gen-label">
+                {{ run.current_generation }} <span class="total">/ {{ run.max_generations }}</span>
+            </div>
+            <div class="progress-pct">% {{ run.progress_pct }}</div>
+        </div>
+        <div class="hud-progress-bar">
+            <div class="hud-progress-fill" style="width: {{ run.progress_pct }}%;"></div>
+        </div>
+        <div class="hud-progress-labels">
+            <span>Nesil {{ run.current_generation }}</span>
+            <span>Hedef: {{ run.max_generations }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- 4 GAUGES -->
+<div class="gauges-grid">
+    <div class="gauge">
+        <div class="gauge-value" id="gaugeLd">
+            {% if latest_metric %}{{ latest_metric.best_objective_1|floatformat:2 }}{% else %}--{% endif %}
+        </div>
+        <div class="gauge-unit">L/D</div>
+        <div class="gauge-label">En Iyi {% term "L/D" "Kaldirma/Suruklenme" %}</div>
+    </div>
+    <div class="gauge">
+        <div class="gauge-value" id="gaugeMass">
+            {% if latest_metric %}{{ latest_metric.best_objective_2|floatformat:0 }}{% else %}--{% endif %}
+        </div>
+        <div class="gauge-unit">kg</div>
+        <div class="gauge-label">En Iyi Kutle</div>
+    </div>
+    <div class="gauge">
+        <div class="gauge-value" id="gaugeFeasible">
+            {% if latest_metric %}{{ latest_metric.feasible_ratio|floatformat:1 }}{% else %}--{% endif %}
+        </div>
+        <div class="gauge-unit">%</div>
+        <div class="gauge-label">Uygun Birey Orani</div>
+    </div>
+    <div class="gauge">
+        <div class="gauge-value" id="gaugeHv">
+            {% if latest_metric and latest_metric.hypervolume %}{{ latest_metric.hypervolume|floatformat:4 }}{% else %}--{% endif %}
+        </div>
+        <div class="gauge-unit">{% term "HV" "HV" %}</div>
+        <div class="gauge-label">{% term "HV" "Hypervolume Delta" %}</div>
+    </div>
+</div>
+
+<!-- CONVERGENCE CHART -->
+<div class="status-section">
+    <div class="hud-card">
+        <div class="hud-card-title">{% term "Convergence" "YAKINLASMA GRAFIGI" %}</div>
+        <div class="chart-container">
+            <canvas id="convergenceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- CONSTRAINT STATUS -->
+<div class="status-section">
+    <div class="hud-card">
+        <div class="hud-card-title">KISIT DURUMU</div>
+        <div class="constraint-list">
+            {% for cg in constraint_groups %}
+            <div class="constraint-status">
+                <span class="constraint-status-name">{{ cg.name }}</span>
+                <div class="constraint-status-bar">
+                    {% widthratio cg.satisfied cg.total 100 as pct %}
+                    <div class="constraint-status-fill {{ cg.css }}"
+                         style="width: {% widthratio cg.satisfied cg.total 100 %}%;"></div>
+                </div>
+                <span class="constraint-status-count">{{ cg.satisfied }}/{{ cg.total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- LOG CONSOLE -->
+<div class="status-section">
+    <div class="hud-card">
+        <div class="hud-card-title">KONSOL CIKTISI</div>
+        <div class="log-console" id="logConsole">
+            {% if logs %}
+                {% for log in logs reversed %}
+                <div class="log-line">
+                    <span class="log-time">[{{ log.timestamp|date:"H:i:s" }}]</span>
+                    <span class="log-{% if log.level == 'ERROR' %}error{% elif log.level == 'WARNING' %}warn{% elif log.level == 'DEBUG' %}debug{% else %}info{% endif %}">
+                        [{{ log.level }}]
+                    </span>
+                    {% if log.generation is not None %}Gen {{ log.generation }} | {% endif %}{{ log.message }}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-info">[INFO]</span> Sistem hazir. Calisma baslatildiginda loglar burada gorunecek.</div>
+                <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-debug">[DEBUG]</span> {% term "WebSocket" "WebSocket" %} baglantisi bekleniyor...</div>
+                <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-info">[INFO]</span> Algoritma: {{ run.algorithm|upper }} | Pop: {{ run.population_size }} | Max Gen: {{ run.max_generations }}</div>
+                <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-info">[INFO]</span> Aktif moduller: {% for mod in run.ucav_modules %}{{ mod }}{% if not forloop.last %}, {% endif %}{% empty %}Hicbiri{% endfor %}</div>
+                <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-info">[INFO]</span> Kanat panel sayisi: {{ run.panel_count_wing }} | Viskoz duzeltme: {{ run.viscous_correction }}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ACTION BUTTONS -->
+<div class="action-bar">
+    {% if run.status == 'configuring' %}
+    <form method="post" action="{% url 'runner:launch' %}">
+        {% csrf_token %}
+        <input type="hidden" name="run_id" value="{{ run.pk }}">
+        <button type="submit" class="btn btn-neon">
+            <i data-lucide="play" style="width:16px;height:16px;"></i>
+            BASLA
+        </button>
+    </form>
+    {% endif %}
+
+    {% if run.status in 'queued,running' %}
+    <form method="post" action="{% url 'runner:cancel' run.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"
+                onclick="return confirm('Calismayi iptal etmek istediginize emin misiniz?');">
+            <i data-lucide="x-circle" style="width:16px;height:16px;"></i>
+            IPTAL ET
+        </button>
+    </form>
+    {% endif %}
+
+    {% if run.status == 'completed' %}
+    <a href="{% url 'results:list' %}" class="btn btn-outline">
+        <i data-lucide="bar-chart-3" style="width:16px;height:16px;"></i>
+        PARETO SONUCLARINI GOR
+    </a>
+    {% endif %}
+
+    <a href="{% url 'runner:history' %}" class="btn btn-outline" style="margin-left: auto;">
+        <i data-lucide="history" style="width:16px;height:16px;"></i>
+        GECMIS
+    </a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const runId = {{ run.pk }};
+    const ctx = document.getElementById('convergenceChart');
+    if (!ctx) return;
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'En Iyi L/D',
+                    data: [],
+                    borderColor: '#00f0ff',
+                    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.3,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'En Iyi Kutle (kg)',
+                    data: [],
+                    borderColor: '#7c3aed',
+                    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.3,
+                    yAxisID: 'y1',
+                },
+                {
+                    label: 'Uygun Oran (%)',
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0.3,
+                    yAxisID: 'y',
+                    borderDash: [4, 4],
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#94a3b8', font: { size: 11 } }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Nesil', color: '#64748b' },
+                    ticks: { color: '#64748b', maxTicksLimit: 20 },
+                    grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                },
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'L/D & Oran', color: '#64748b' },
+                    ticks: { color: '#64748b' },
+                    grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: 'Kutle (kg)', color: '#64748b' },
+                    ticks: { color: '#64748b' },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+
+    function fetchMetrics() {
+        fetch("{% url 'runner:api_metrics' run.pk %}")
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                chart.data.labels = data.generations;
+                chart.data.datasets[0].data = data.best_ld;
+                chart.data.datasets[1].data = data.best_mass;
+                chart.data.datasets[2].data = data.feasible_ratio;
+                chart.update('none');
+            })
+            .catch(function(err) {
+                console.warn('Metrik verisi alinamadi:', err);
+            });
+    }
+
+    fetchMetrics();
+
+    {% if run.status == 'running' or run.status == 'queued' %}
+    setInterval(fetchMetrics, 5000);
+    {% endif %}
+
+    {% if run.status == 'running' or run.status == 'queued' %}
+    try {
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const ws = new WebSocket(wsProtocol + window.location.host + '/ws/runner/' + runId + '/');
+
+        ws.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const logConsole = document.getElementById('logConsole');
+            if (logConsole && data.message) {
+                const line = document.createElement('div');
+                line.className = 'log-line';
+                const now = new Date();
+                const ts = now.toTimeString().slice(0, 8);
+                const levelClass = data.level === 'ERROR' ? 'error' : data.level === 'WARNING' ? 'warn' : 'info';
+                line.innerHTML = '<span class="log-time">[' + ts + ']</span> <span class="log-' + levelClass + '">[' + (data.level || 'INFO') + ']</span> ' + data.message;
+                logConsole.appendChild(line);
+                logConsole.scrollTop = logConsole.scrollHeight;
+            }
+
+            if (data.generation !== undefined) {
+                const genLabel = document.querySelector('.progress-gen-label');
+                if (genLabel) {
+                    genLabel.innerHTML = data.generation + ' <span class="total">/ {{ run.max_generations }}</span>';
+                }
+            }
+            if (data.progress_pct !== undefined) {
+                const pctLabel = document.querySelector('.progress-pct');
+                if (pctLabel) pctLabel.textContent = '% ' + data.progress_pct;
+                const fill = document.querySelector('.hud-progress-fill');
+                if (fill) fill.style.width = data.progress_pct + '%';
+            }
+            if (data.best_ld !== undefined) {
+                const g = document.getElementById('gaugeLd');
+                if (g) g.textContent = parseFloat(data.best_ld).toFixed(2);
+            }
+            if (data.best_mass !== undefined) {
+                const g = document.getElementById('gaugeMass');
+                if (g) g.textContent = parseFloat(data.best_mass).toFixed(0);
+            }
+            if (data.feasible_ratio !== undefined) {
+                const g = document.getElementById('gaugeFeasible');
+                if (g) g.textContent = parseFloat(data.feasible_ratio).toFixed(1);
+            }
+            if (data.hypervolume !== undefined) {
+                const g = document.getElementById('gaugeHv');
+                if (g) g.textContent = parseFloat(data.hypervolume).toFixed(4);
+            }
+        };
+
+        ws.onerror = function() {
+            console.warn('WebSocket baglantisi kurulamadi.');
+        };
+    } catch(err) {
+        console.warn('WebSocket desteklenmiyor veya baglanti hatasi:', err);
+    }
+    {% endif %}
+})();
+</script>
+{% endblock %}

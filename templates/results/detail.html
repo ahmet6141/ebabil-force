@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}{{ result.run.name }} — Sonuc — EBABIL FORCE{% endblock %}
+{% block topbar_title %}SONUC DETAYI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-header {
+        margin-bottom: 1.5rem;
+    }
+    .result-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+    }
+    .result-sub {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 1200px) {
+        .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .chart-container {
+        position: relative;
+        height: 400px;
+    }
+    .files-section { margin-top: 2rem; }
+    .file-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.15rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border-radius: 4px;
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-default);
+    }
+    .download-link {
+        color: var(--accent-cyan);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    .download-link:hover {
+        text-decoration: underline;
+    }
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent-cyan); }
+    .constraint-summary {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    .constraint-bar-bg {
+        flex: 1;
+        height: 6px;
+        background: var(--bg-input);
+        border-radius: 999px;
+        overflow: hidden;
+        max-width: 120px;
+    }
+    .constraint-bar-fg {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent-green);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'results:list' %}" class="back-link">
+    <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+    Tum Sonuclar
+</a>
+
+<div class="result-header">
+    <div class="result-name">{{ result.run.name }}</div>
+    <div class="result-sub">
+        {{ result.run.algorithm|upper }} | Pop: {{ result.run.population_size }} | Nesil: {{ result.total_generations }}
+        | Tarih: {{ result.created_at|date:"d.m.Y H:i" }}
+    </div>
+</div>
+
+<!-- METRIC CARDS -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-value">{{ result.pareto_size }}</div>
+        <div class="metric-label">{% term "Pareto" "Pareto Tasarim" %}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">
+            {% if result.best_l_over_d %}{{ result.best_l_over_d|floatformat:2 }}{% else %}—{% endif %}
+        </div>
+        <div class="metric-label">En Iyi {% term "L/D" "L/D" %}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">
+            {% if result.best_mass_kg %}{{ result.best_mass_kg|floatformat:0 }}{% else %}—{% endif %}
+        </div>
+        <div class="metric-label">En Iyi Kutle (kg)</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ result.elapsed_formatted }}</div>
+        <div class="metric-label">Toplam Sure</div>
+    </div>
+</div>
+
+<!-- CONSTRAINT SUMMARY -->
+{% if result.constraints_total > 0 %}
+<div class="hud-card" style="margin-bottom: 1.5rem;">
+    <div class="hud-card-title">KISIT OZETI</div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <span style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--accent-green);">
+            {{ result.constraints_satisfied }}
+        </span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">/</span>
+        <span style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--text-secondary);">
+            {{ result.constraints_total }}
+        </span>
+        <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 0.5rem;">kisit karsilandi</span>
+        <div class="constraint-bar-bg" style="margin-left: auto;">
+            <div class="constraint-bar-fg" style="width: {% widthratio result.constraints_satisfied result.constraints_total 100 %}%;"></div>
+        </div>
+        <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">
+            % {% widthratio result.constraints_satisfied result.constraints_total 100 %}
+        </span>
+    </div>
+</div>
+{% endif %}
+
+<!-- PARETO CHART -->
+<div class="hud-card" style="margin-bottom: 2rem;">
+    <div class="hud-card-title">{% term "Pareto" "PARETO" %} CEPHESI</div>
+    <div class="chart-container">
+        <canvas id="paretoChart"></canvas>
+    </div>
+</div>
+
+<!-- OUTPUT FILES -->
+<div class="files-section">
+    <div class="hud-card">
+        <div class="hud-card-title">CIKTI DOSYALARI</div>
+        {% if output_files %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Dosya Adi</th>
+                    <th>Tip</th>
+                    <th>Boyut</th>
+                    <th>Tarih</th>
+                    <th>Indir</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in output_files %}
+                <tr>
+                    <td style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-primary);">
+                        {{ f.filename }}
+                    </td>
+                    <td>
+                        <span class="file-type-badge">{{ f.get_file_type_display }}</span>
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 0.8rem;">
+                        {{ f.file_size_display }}
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 0.8rem;">
+                        {{ f.created_at|date:"d.m.Y H:i" }}
+                    </td>
+                    <td>
+                        <a href="{{ f.file_path }}" class="download-link" target="_blank">
+                            <i data-lucide="download" style="width:14px;height:14px;vertical-align:middle;"></i>
+                            Indir
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-muted); padding: 1rem 0; text-align: center;">
+            Bu calisma icin henuz cikti dosyasi bulunmuyor.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- BACK BUTTON -->
+<div style="margin-top: 2rem;">
+    <a href="{% url 'results:list' %}" class="btn btn-outline">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        Sonuclara Don
+    </a>
+    <a href="{% url 'runner:status' result.run.pk %}" class="btn btn-outline" style="margin-left: 0.5rem;">
+        <i data-lucide="monitor" style="width:16px;height:16px;"></i>
+        Calisma Durumu
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const ctx = document.getElementById('paretoChart');
+    if (!ctx) return;
+
+    const paretoData = [
+        {% for d in pareto_designs %}
+        { x: {{ d.objective_mass|floatformat:2 }}, y: {{ d.objective_l_over_d|floatformat:4 }}, rank: {{ d.rank }}, feasible: {{ d.is_feasible|yesno:"true,false" }} },
+        {% endfor %}
+    ];
+
+    const feasiblePoints = paretoData.filter(function(p) { return p.feasible; });
+    const infeasiblePoints = paretoData.filter(function(p) { return !p.feasible; });
+
+    new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [
+                {
+                    label: 'Pareto-Optimal (Uygun)',
+                    data: feasiblePoints,
+                    backgroundColor: 'rgba(0, 240, 255, 0.7)',
+                    borderColor: '#00f0ff',
+                    borderWidth: 1,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                },
+                {
+                    label: 'Uygun Degil',
+                    data: infeasiblePoints,
+                    backgroundColor: 'rgba(239, 68, 68, 0.5)',
+                    borderColor: '#ef4444',
+                    borderWidth: 1,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#94a3b8', font: { size: 11 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            var p = ctx.raw;
+                            return 'Rank #' + p.rank + ' | Kutle: ' + p.x.toFixed(1) + ' kg | L/D: ' + p.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Kutle (kg)', color: '#64748b' },
+                    ticks: { color: '#64748b' },
+                    grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                },
+                y: {
+                    title: { display: true, text: 'L/D (Kaldirma/Suruklenme)', color: '#64748b' },
+                    ticks: { color: '#64748b' },
+                    grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

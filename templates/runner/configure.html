@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Optimizasyon Yapilandirma — EBABIL FORCE{% endblock %}
+{% block topbar_title %}OPTIMIZASYON YAPILANDIRMA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ebabil/css/wizard.css' %}">
+{% endblock %}
+
+{% block content %}
+<form method="post" id="wizard-form">
+    {% csrf_token %}
+
+    <!-- Step Indicator -->
+    <div class="wizard-steps">
+        <div class="wizard-step active" data-step="1">
+            <div class="wizard-step-number">1</div>
+            <div class="wizard-step-label">Senaryo Sec</div>
+        </div>
+        <div class="wizard-step-arrow">
+            <i data-lucide="chevron-right"></i>
+        </div>
+        <div class="wizard-step" data-step="2">
+            <div class="wizard-step-number">2</div>
+            <div class="wizard-step-label">Seviye Sec</div>
+        </div>
+        <div class="wizard-step-arrow">
+            <i data-lucide="chevron-right"></i>
+        </div>
+        <div class="wizard-step" data-step="3">
+            <div class="wizard-step-number">3</div>
+            <div class="wizard-step-label">Parametreler</div>
+        </div>
+        <div class="wizard-step-arrow">
+            <i data-lucide="chevron-right"></i>
+        </div>
+        <div class="wizard-step" data-step="4">
+            <div class="wizard-step-number">4</div>
+            <div class="wizard-step-label">Baslat</div>
+        </div>
+    </div>
+
+    <!-- Hidden fields -->
+    <input type="hidden" name="scenario" id="id_scenario" value="">
+    <input type="hidden" name="preset" id="id_preset" value="">
+
+    <!-- ══ STEP 1: Scenario Selection ══════════════════════════ -->
+    <div class="wizard-panel active" id="wizard-step-1">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="padding: 1.25rem;">
+                <h3 style="font-size: 0.85rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                    <i data-lucide="target" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:0.5rem;"></i>
+                    Adim 1: Gorev Senaryosu Secimi
+                </h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary);">
+                    Optimize edilecek UCAV icin gorev senaryosunu secin. Her senaryo onceden yapilandirilmis parametreler, modul ayarlari ve kisitlamalar icerir.
+                </p>
+            </div>
+        </div>
+
+        <!-- Category Cards -->
+        <div class="category-grid">
+            {% for cat in categories %}
+            <div class="category-card" data-slug="{{ cat.slug }}">
+                <div class="category-card-header">
+                    <div class="category-card-icon">
+                        <i data-lucide="{{ cat.icon }}"></i>
+                    </div>
+                    <div>
+                        <div class="category-card-name">{{ cat.name_tr }}</div>
+                        <div class="category-card-count">{{ cat.scenarios.count }} senaryo</div>
+                    </div>
+                </div>
+                {% if cat.description_tr %}
+                <div class="category-card-desc">{{ cat.description_tr }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Scenario Cards (grouped by category, hidden initially) -->
+        {% for cat in categories %}
+        <div class="scenario-group" data-category="{{ cat.slug }}" style="display: none;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; padding-left: 0.25rem;">
+                <i data-lucide="{{ cat.icon }}" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+                {{ cat.name_tr }} Senaryolari
+            </div>
+            <div class="scenario-grid">
+                {% for sc in cat.scenarios.all %}
+                {% if sc.is_active %}
+                <div class="scenario-card" data-id="{{ sc.pk }}">
+                    <div class="scenario-card-header">
+                        <div class="scenario-card-name">
+                            <i data-lucide="{{ sc.icon }}" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;color:var(--accent-cyan);"></i>
+                            {{ sc.name_tr }}
+                        </div>
+                        <div class="scenario-card-difficulty">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= sc.difficulty %}
+                                <i data-lucide="star" class="star" style="width:12px;height:12px;fill:var(--accent-amber);color:var(--accent-amber);"></i>
+                                {% else %}
+                                <i data-lucide="star" class="star empty" style="width:12px;height:12px;"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="scenario-card-desc">{{ sc.description_tr }}</div>
+                    <div class="scenario-card-meta">
+                        <span class="scenario-tag profile">{{ sc.get_mission_profile_display }}</span>
+                        <span class="scenario-tag mach">M {{ sc.mach_number }}</span>
+                        <span class="scenario-tag modules">{{ sc.enabled_module_count }} modul</span>
+                        <span class="scenario-tag constraints">{{ sc.total_constraints }} kisit</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="wizard-nav">
+            <div></div>
+            <button type="button" id="btn-next-1" class="btn btn-outline" disabled data-wizard-next>
+                Devam
+                <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ STEP 2: Preset Selection ════════════════════════════ -->
+    <div class="wizard-panel" id="wizard-step-2">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="padding: 1.25rem;">
+                <h3 style="font-size: 0.85rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                    <i data-lucide="gauge" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:0.5rem;"></i>
+                    Adim 2: Optimizasyon Seviyesi
+                </h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary);">
+                    Kalite seviyesini secin. Daha yuksek seviyeler daha iyi sonuclar verir ancak daha uzun surer.
+                </p>
+            </div>
+        </div>
+
+        <div class="preset-grid">
+            {% for preset in presets %}
+            <div class="preset-card"
+                 data-id="{{ preset.pk }}"
+                 data-name="{{ preset.name_tr }}"
+                 data-tier="{{ preset.tier }}"
+                 data-algorithm="{{ preset.algorithm }}"
+                 data-population="{{ preset.population_size }}"
+                 data-generations="{{ preset.max_generations }}"
+                 data-time="{{ preset.estimated_time_display }}">
+                <div class="preset-card-tier">{{ preset.tier }}</div>
+                <div class="preset-card-name">{{ preset.name_tr }}</div>
+                <div class="preset-card-time">
+                    <i data-lucide="clock" style="width:12px;height:12px;display:inline;vertical-align:middle;margin-right:0.25rem;"></i>
+                    {{ preset.estimated_time_display }}
+                </div>
+                <div class="preset-card-details">
+                    <span>{{ preset.algorithm|upper }}</span>
+                    <span>Pop: {{ preset.population_size }}</span>
+                    <span>Gen: {{ preset.max_generations }}</span>
+                    <span>~{{ preset.estimated_evaluations|floatformat:0 }} eval</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-wizard-prev>
+                <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                Geri
+            </button>
+            <button type="button" id="btn-next-2" class="btn btn-outline" disabled data-wizard-next>
+                Devam
+                <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ STEP 3: Parameter Review ════════════════════════════ -->
+    <div class="wizard-panel" id="wizard-step-3">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="padding: 1.25rem;">
+                <h3 style="font-size: 0.85rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                    <i data-lucide="sliders-horizontal" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:0.5rem;"></i>
+                    Adim 3: Parametre Inceleme
+                </h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary);">
+                    Secilen senaryo ve seviyeye gore olusan parametreleri inceleyin. Gerekirse ozellestirin.
+                </p>
+            </div>
+        </div>
+
+        <!-- General Parameters -->
+        <div class="param-section">
+            <div class="param-section-title">Genel Bilgiler</div>
+            <div class="param-grid">
+                <div class="param-item">
+                    <div class="param-item-label">Senaryo</div>
+                    <div class="param-item-value" id="param-scenario">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Seviye</div>
+                    <div class="param-item-value" id="param-preset">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Tahmini Sure</div>
+                    <div class="param-item-value" id="param-time">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Parameters -->
+        <div class="param-section">
+            <div class="param-section-title">Algoritma Ayarlari</div>
+            <div class="param-grid">
+                <div class="param-item">
+                    <div class="param-item-label">Algoritma</div>
+                    <div class="param-item-value" id="param-algorithm">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Populasyon</div>
+                    <div class="param-item-value" id="param-population">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Nesil</div>
+                    <div class="param-item-value" id="param-generations">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario Parameters -->
+        <div class="param-section">
+            <div class="param-section-title">Gorev Parametreleri</div>
+            <div class="param-grid">
+                <div class="param-item">
+                    <div class="param-item-label">Gorev Profili</div>
+                    <div class="param-item-value" id="param-profile">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Mach Sayisi</div>
+                    <div class="param-item-value" id="param-mach">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Seyir Irtifasi</div>
+                    <div class="param-item-value" id="param-altitude">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Motor Preset</div>
+                    <div class="param-item-value" id="param-engine">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Tehdit Modeli</div>
+                    <div class="param-item-value" id="param-threat">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Panel Sayisi</div>
+                    <div class="param-item-value" id="param-panel">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Viskoz Duzeltme</div>
+                    <div class="param-item-value" id="param-viscous">-</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-item-label">Toplam Kisit</div>
+                    <div class="param-item-value" id="param-constraints">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Toggles -->
+        <div class="param-section">
+            <div class="param-section-title">Aktif Moduller</div>
+            <div class="module-grid">
+                <div class="module-toggle" data-module="stealth">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Stealth (RCS)</div>
+                </div>
+                <div class="module-toggle" data-module="engine_cycle">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Motor Dongusu</div>
+                </div>
+                <div class="module-toggle" data-module="control">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Kontrol & Stabilite</div>
+                </div>
+                <div class="module-toggle" data-module="combat">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Muharebe</div>
+                </div>
+                <div class="module-toggle" data-module="mission">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Gorev Profili</div>
+                </div>
+                <div class="module-toggle" data-module="advanced_structures">
+                    <div class="module-toggle-dot"></div>
+                    <div class="module-toggle-label">Gelismis Yapi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customize Toggle -->
+        <div class="customize-toggle" id="customize-toggle">
+            <i data-lucide="settings" style="width:16px;height:16px;color:var(--accent-amber);"></i>
+            <div class="customize-toggle-label">Parametreleri Ozellestir</div>
+        </div>
+
+        <div class="customize-fields" id="customize-fields">
+            <div class="param-section">
+                <div class="param-section-title">Ozel Ayarlar</div>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_algorithm">Algoritma</label>
+                        <select name="algorithm" id="id_algorithm" class="form-input" style="width:100%;margin-top:0.25rem;">
+                            <option value="">Varsayilan</option>
+                            <option value="nsga2">NSGA-II</option>
+                            <option value="nsga3">NSGA-III</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_population_size">Populasyon</label>
+                        <input type="number" name="population_size" id="id_population_size" class="form-input" style="width:100%;margin-top:0.25rem;" min="10" max="10000" placeholder="Varsayilan">
+                    </div>
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_max_generations">Nesil</label>
+                        <input type="number" name="max_generations" id="id_max_generations" class="form-input" style="width:100%;margin-top:0.25rem;" min="10" max="100000" placeholder="Varsayilan">
+                    </div>
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_n_workers">Isci Sayisi</label>
+                        <input type="number" name="n_workers" id="id_n_workers" class="form-input" style="width:100%;margin-top:0.25rem;" min="0" max="128" placeholder="0 = otomatik">
+                    </div>
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_seed">Rastgele Tohum</label>
+                        <input type="number" name="seed" id="id_seed" class="form-input" style="width:100%;margin-top:0.25rem;" min="0" max="999999" placeholder="42">
+                    </div>
+                    <div class="param-item">
+                        <label class="param-item-label" for="id_viscous_correction">Viskoz Duzeltme</label>
+                        <select name="viscous_correction" id="id_viscous_correction" class="form-input" style="width:100%;margin-top:0.25rem;">
+                            <option value="">Varsayilan</option>
+                            <option value="flat_plate">Flat Plate Analojisi</option>
+                            <option value="empirical">Ampirik Duzeltme</option>
+                            <option value="none">Duzeltme Yok</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Run name -->
+        <div class="param-section" style="margin-top: 1rem;">
+            <div class="param-section-title">Calisma Adi</div>
+            <input type="text" name="name" id="id_name" class="form-input" style="width:100%;max-width:500px;" placeholder="ornek: UCAV_OPT_2026_v1" required>
+        </div>
+
+        <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-wizard-prev>
+                <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                Geri
+            </button>
+            <button type="button" class="btn btn-primary" data-wizard-next>
+                Ozet ve Baslat
+                <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ STEP 4: Summary & Launch ════════════════════════════ -->
+    <div class="wizard-panel" id="wizard-step-4">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="padding: 1.25rem;">
+                <h3 style="font-size: 0.85rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                    <i data-lucide="rocket" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:0.5rem;"></i>
+                    Adim 4: Ozet & Baslat
+                </h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary);">
+                    Yapilandirmanizi son kez inceleyin ve baslatma butonuna tiklayin.
+                </p>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-card-title">
+                    <i data-lucide="target" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+                    Gorev Senaryosu
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Senaryo</span>
+                    <span class="summary-row-value" id="summary-scenario">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Kategori</span>
+                    <span class="summary-row-value" id="summary-category">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Profil</span>
+                    <span class="summary-row-value" id="summary-profile">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Mach</span>
+                    <span class="summary-row-value" id="summary-mach">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Zorluk</span>
+                    <span class="summary-row-value" id="summary-difficulty">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Moduller</span>
+                    <span class="summary-row-value" id="summary-modules">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Kisitlar</span>
+                    <span class="summary-row-value" id="summary-constraints">-</span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-title">
+                    <i data-lucide="gauge" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+                    Optimizasyon Ayarlari
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Seviye</span>
+                    <span class="summary-row-value" id="summary-preset">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Algoritma</span>
+                    <span class="summary-row-value" id="summary-algorithm">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Populasyon</span>
+                    <span class="summary-row-value" id="summary-population">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Nesil</span>
+                    <span class="summary-row-value" id="summary-generations">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Tahmini Sure</span>
+                    <span class="summary-row-value" id="summary-time">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Calisma Adi</span>
+                    <span class="summary-row-value" id="summary-name">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-wizard-prev>
+                <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                Geri
+            </button>
+            <button type="submit" class="btn btn-neon" style="min-width: 240px;">
+                <i data-lucide="rocket" style="width:18px;height:18px;"></i>
+                YAPILANDIR VE BASLAT
+            </button>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'ebabil/js/configure_wizard.js' %}"></script>
+{% endblock %}

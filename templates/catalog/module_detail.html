@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.display_name }} — EBABIL FORCE{% endblock %}
+{% block topbar_title %}{{ module.display_name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: 1.5rem; font-size: 0.8rem;">
+    <a href="{% url 'catalog:modules' %}" style="color: var(--accent-cyan); text-decoration: none;">Moduller</a>
+    <span style="color: var(--text-muted); margin: 0 0.5rem;">/</span>
+    <span style="color: var(--text-secondary);">{{ module.display_name }}</span>
+</div>
+
+<!-- Module Header -->
+<div class="hud-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; align-items: flex-start; gap: 1.5rem;">
+        <div style="width: 56px; height: 56px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i data-lucide="{{ module.icon }}" style="width: 28px; height: 28px; color: var(--accent-cyan);"></i>
+        </div>
+        <div style="flex: 1;">
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary);">{{ module.display_name }}</h1>
+            {% if module.display_name_en %}
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">{{ module.display_name_en }}</div>
+            {% endif %}
+            <div style="display: flex; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap;">
+                <span class="badge badge-info">{{ module.pbs_code }}</span>
+                <span class="badge badge-muted">Faz {{ module.phase.number }}</span>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ module.file_count }} dosya</span>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ module.total_loc }} satir kod</span>
+            </div>
+        </div>
+    </div>
+    <p style="color: var(--text-secondary); margin-top: 1.25rem; line-height: 1.8;">{{ module.description }}</p>
+    {% if module.description_en %}
+    <p style="color: var(--text-muted); margin-top: 0.5rem; line-height: 1.6; font-style: italic; font-size: 0.85rem;">{{ module.description_en }}</p>
+    {% endif %}
+</div>
+
+<!-- Module Info Grid -->
+<div class="grid grid-3" style="margin-bottom: 2rem;">
+    <!-- Source Path -->
+    <div class="card">
+        <div class="card-header">Kaynak Yolu</div>
+        <span class="source-ref">{{ module.source_path }}</span>
+    </div>
+
+    <!-- Key Classes -->
+    <div class="card">
+        <div class="card-header">Ana Siniflar</div>
+        {% if module.key_classes %}
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+            {% for cls in module.key_classes.split %}
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; background: rgba(0, 240, 255, 0.05); color: var(--accent-cyan); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid rgba(0, 240, 255, 0.1);">
+                {{ cls }}
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <span style="color: var(--text-muted);">-</span>
+        {% endif %}
+    </div>
+
+    <!-- Dependencies -->
+    <div class="card">
+        <div class="card-header">Bagimliliklar</div>
+        {% if module.dependencies %}
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+            {% for dep in module.dependencies.split %}
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; background: var(--bg-elevated); color: var(--text-secondary); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border-default);">
+                {{ dep }}
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <span style="color: var(--text-muted);">Yok</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Source Files Table -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Kaynak Dosyalar ({{ source_files.count }})</div>
+    {% if source_files %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Dosya</th>
+                    <th>Satir</th>
+                    <th>Ana Siniflar</th>
+                    <th>Test</th>
+                    <th>Test Dosyasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sf in source_files %}
+                <tr>
+                    <td>
+                        <span class="source-ref">{{ sf.filename }}</span>
+                        {% if sf.description %}
+                        <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">{{ sf.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: var(--font-mono); text-align: right;">{{ sf.line_count }}</td>
+                    <td style="font-size: 0.8rem;">
+                        {% if sf.key_classes %}
+                        <span style="font-family: var(--font-mono); color: var(--text-secondary);">{{ sf.key_classes }}</span>
+                        {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sf.has_tests %}
+                        <span class="badge badge-success">Var</span>
+                        {% else %}
+                        <span class="badge badge-muted">Yok</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sf.test_file %}
+                        <span class="source-ref" style="font-size: 0.65rem;">{{ sf.test_file }}</span>
+                        {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">Bu module ait kaynak dosya bulunmuyor.</p>
+    {% endif %}
+</div>
+
+<!-- Tests -->
+{% if tests %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">Test Paketleri ({{ tests.count }})</div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Tip</th>
+                    <th>Dosya</th>
+                    <th>Sayi</th>
+                    <th>Sonuc</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-primary);">{{ test.name }}</td>
+                    <td><span class="badge badge-info">{{ test.get_test_type_display }}</span></td>
+                    <td><span class="source-ref" style="font-size: 0.65rem;">{{ test.file_path|truncatechars:40 }}</span></td>
+                    <td style="font-family: var(--font-mono);">{{ test.test_count }}</td>
+                    <td>
+                        {% if test.last_result == "passed" %}
+                        <span class="badge badge-success">Basarili</span>
+                        {% elif test.last_result == "failed" %}
+                        <span class="badge badge-danger">Basarisiz</span>
+                        {% else %}
+                        <span class="badge badge-muted">{{ test.last_result }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Back Link -->
+<div style="margin-top: 2rem;">
+    <a href="{% url 'catalog:modules' %}" class="btn btn-outline">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        Tum Moduller
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 — SISTEM HATASI — EBABIL FORCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #050810;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                linear-gradient(rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+            background-size: 40px 40px;
+            overflow: hidden;
+        }
+        .error-container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .error-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8rem;
+            font-weight: 800;
+            color: transparent;
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            line-height: 1;
+            text-shadow: 0 0 80px rgba(239, 68, 68, 0.3);
+            animation: error-pulse 2s ease-in-out infinite;
+        }
+        @keyframes error-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .error-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ef4444;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-top: 1rem;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .error-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 1rem;
+            max-width: 450px;
+            line-height: 1.6;
+        }
+        .error-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #2a3344;
+            margin-top: 2rem;
+            letter-spacing: 0.1em;
+        }
+        .error-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .error-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            border: 2px solid #ef4444;
+            color: #ef4444;
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.08);
+        }
+        .error-btn:hover {
+            background: #ef4444;
+            color: #050810;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.15), 0 0 60px rgba(239, 68, 68, 0.07);
+        }
+        .error-btn-secondary {
+            border-color: #3b4963;
+            color: #94a3b8;
+            box-shadow: none;
+        }
+        .error-btn-secondary:hover {
+            background: #3b4963;
+            color: #e2e8f0;
+            box-shadow: none;
+        }
+        .warning-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, #ef4444, transparent);
+            animation: warning-sweep 2s linear infinite;
+            opacity: 0.6;
+            z-index: 0;
+        }
+        @keyframes warning-sweep {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .warning-bar { background-size: 200% 100%; }
+        .log-box {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #64748b;
+            background: rgba(10, 14, 23, 0.8);
+            border: 1px solid #2a3344;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-top: 1.5rem;
+            text-align: left;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .log-box .log-red { color: #ef4444; }
+        .log-box .log-amber { color: #f59e0b; }
+        .log-box .log-gray { color: #3b4963; }
+    </style>
+</head>
+<body>
+    <div class="warning-bar"></div>
+    <div class="error-container">
+        <div class="error-code">500</div>
+        <div class="error-title">SISTEM HATASI</div>
+        <div class="error-desc">
+            Dahili bir sistem hatasi meydana geldi.
+            Muhendislik ekibi bilgilendirildi. Lutfen birkas dakika sonra tekrar deneyin.
+        </div>
+        <div class="log-box">
+            <span class="log-gray">[SYSTEM]</span> <span class="log-red">CRITICAL</span> Internal server error detected<br>
+            <span class="log-gray">[SYSTEM]</span> <span class="log-amber">WARNING</span> Attempting automatic recovery...<br>
+            <span class="log-gray">[SYSTEM]</span> <span class="log-amber">INFO</span> Error report generated
+        </div>
+        <div class="error-meta">
+            EBABIL FORCE &bull; OTONOM JET UCAV KONTROL MERKEZI
+        </div>
+        <div class="error-actions">
+            <a href="/" class="error-btn">KONTROL MERKEZINE DON</a>
+            <a href="javascript:location.reload();" class="error-btn error-btn-secondary">TEKRAR DENE</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gorev Senaryolari — EBABIL FORCE{% endblock %}
+{% block topbar_title %}GOREV SENARYOLARI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ebabil/css/wizard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">
+            <i data-lucide="target" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--accent-cyan);"></i>
+            Gorev Senaryolari
+        </h2>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">{{ scenarios|length }} aktif senaryo &middot; 6 kategori</p>
+    </div>
+    <a href="{% url 'runner:configure' %}" class="btn btn-primary" style="font-size: 0.78rem;">
+        <i data-lucide="rocket" style="width:14px;height:14px;"></i>
+        Optimizasyon Baslat
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div style="padding: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i data-lucide="search" style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);"></i>
+            <input type="text" class="form-input" style="width:100%;padding-left:2rem;" placeholder="Senaryo ara..."
+                   id="scenario-search" value="{{ filter_search }}">
+        </div>
+        <select class="form-input" id="filter-category" style="min-width: 160px;">
+            <option value="">Tum Kategoriler</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if filter_category == cat.slug %}selected{% endif %}>{{ cat.name_tr }}</option>
+            {% endfor %}
+        </select>
+        <select class="form-input" id="filter-difficulty" style="min-width: 120px;">
+            <option value="">Tum Zorluklar</option>
+            <option value="1" {% if filter_difficulty == "1" %}selected{% endif %}>1 - Kolay</option>
+            <option value="2" {% if filter_difficulty == "2" %}selected{% endif %}>2 - Orta</option>
+            <option value="3" {% if filter_difficulty == "3" %}selected{% endif %}>3 - Zor</option>
+            <option value="4" {% if filter_difficulty == "4" %}selected{% endif %}>4 - Cok Zor</option>
+            <option value="5" {% if filter_difficulty == "5" %}selected{% endif %}>5 - Uzman</option>
+        </select>
+    </div>
+</div>
+
+<!-- Scenario Cards -->
+{% for cat in categories %}
+{% with cat_scenarios=cat.scenarios.all %}
+{% if cat_scenarios %}
+<div class="scenario-browse-group" data-category="{{ cat.slug }}" style="margin-bottom: 2rem;">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
+        <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.2);">
+            <i data-lucide="{{ cat.icon }}" style="width:16px;height:16px;color:var(--accent-cyan);"></i>
+        </div>
+        <div>
+            <span style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">{{ cat.name_tr }}</span>
+            <span style="font-size:0.7rem;color:var(--text-muted);margin-left:0.5rem;">{{ cat_scenarios|length }} senaryo</span>
+        </div>
+    </div>
+
+    <div class="scenario-grid">
+        {% for sc in cat_scenarios %}
+        {% if sc.is_active %}
+        <div class="scenario-card scenario-browse-card" data-difficulty="{{ sc.difficulty }}" style="cursor:default;">
+            <div class="scenario-card-header">
+                <div class="scenario-card-name">
+                    <i data-lucide="{{ sc.icon }}" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;color:var(--accent-cyan);"></i>
+                    {{ sc.name_tr }}
+                </div>
+                <div class="scenario-card-difficulty">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= sc.difficulty %}
+                        <i data-lucide="star" style="width:12px;height:12px;fill:var(--accent-amber);color:var(--accent-amber);"></i>
+                        {% else %}
+                        <i data-lucide="star" style="width:12px;height:12px;opacity:0.2;"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="scenario-card-desc" style="-webkit-line-clamp:3;">{{ sc.description_tr }}</div>
+            <div class="scenario-card-meta">
+                <span class="scenario-tag profile">{{ sc.get_mission_profile_display }}</span>
+                <span class="scenario-tag mach">M {{ sc.mach_number }}</span>
+                <span class="scenario-tag modules">{{ sc.enabled_module_count }} modul</span>
+                <span class="scenario-tag constraints">{{ sc.total_constraints }} kisit</span>
+            </div>
+            <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                {% for mod in sc.enabled_modules %}
+                <span class="badge badge-info" style="font-size:0.6rem;">{{ mod }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endwith %}
+{% endfor %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var searchInput = document.getElementById('scenario-search');
+    var catSelect = document.getElementById('filter-category');
+    var diffSelect = document.getElementById('filter-difficulty');
+
+    function applyFilters() {
+        var q = searchInput.value.toLowerCase();
+        var cat = catSelect.value;
+        var diff = diffSelect.value;
+
+        // Category groups
+        document.querySelectorAll('.scenario-browse-group').forEach(function(g) {
+            if (cat && g.dataset.category !== cat) {
+                g.style.display = 'none';
+            } else {
+                g.style.display = '';
+            }
+        });
+
+        // Individual cards
+        document.querySelectorAll('.scenario-browse-card').forEach(function(card) {
+            var text = card.textContent.toLowerCase();
+            var matchQ = !q || text.includes(q);
+            var matchDiff = !diff || card.dataset.difficulty === diff;
+            card.style.display = (matchQ && matchDiff) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    catSelect.addEventListener('change', applyFilters);
+    diffSelect.addEventListener('change', applyFilters);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Mimari Diagram — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Modul Mimari Diagrami{% endblock %}
+
+{% block extra_css %}
+<style>
+    .arch-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 2rem 0;
+    }
+
+    .arch-row {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .arch-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius);
+        padding: 0.75rem 1.25rem;
+        text-align: center;
+        min-width: 130px;
+        transition: all 0.3s;
+        cursor: default;
+    }
+
+    .arch-box:hover {
+        border-color: var(--accent-cyan);
+        box-shadow: var(--glow-cyan);
+        transform: translateY(-2px);
+    }
+
+    .arch-box-name {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+    }
+
+    .arch-box-code {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        margin-top: 0.2rem;
+    }
+
+    .arch-box.core {
+        border-color: var(--accent-cyan);
+        background: rgba(0, 240, 255, 0.05);
+    }
+
+    .arch-box.analysis {
+        border-color: var(--accent-blue);
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .arch-box.integration {
+        border-color: var(--accent-purple);
+        background: rgba(124, 58, 237, 0.05);
+    }
+
+    .arch-box.optimizer {
+        border-color: var(--accent-green);
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    .arch-box.pipeline-box {
+        border-color: var(--accent-amber);
+        background: rgba(245, 158, 11, 0.05);
+    }
+
+    .arch-box.output {
+        border-color: var(--accent-red);
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    .arch-arrow {
+        display: flex;
+        justify-content: center;
+        color: var(--accent-cyan);
+        opacity: 0.4;
+    }
+
+    .arch-arrow-label {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: -0.5rem;
+        margin-bottom: -0.5rem;
+    }
+
+    .arch-layer-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        width: 100%;
+        text-align: center;
+        padding: 0.5rem 0;
+        border-top: 1px dashed var(--border-subtle);
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Modul Mimarisi
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Yazilim modullerinin bagimlilik diagrami. Veri akisi yukaridan asagiya dogru ilerler.
+    </p>
+</div>
+
+<div class="card">
+    <div class="arch-container">
+
+        <!-- Layer 0: Core -->
+        <div class="arch-layer-label">Katman 0 — Temel Altyapi</div>
+        <div class="arch-row">
+            <div class="arch-box core">
+                <div class="arch-box-name">Core</div>
+                <div class="arch-box-code">data_models, constants</div>
+            </div>
+        </div>
+
+        <div class="arch-arrow">
+            <i data-lucide="arrow-down" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="arch-arrow-label">DesignVector, config</div>
+
+        <!-- Layer 1: Analysis Modules -->
+        <div class="arch-layer-label">Katman 1 — Analiz Modulleri</div>
+        <div class="arch-row">
+            <div class="arch-box analysis">
+                <div class="arch-box-name">Aerodinamik</div>
+                <div class="arch-box-code">aero</div>
+            </div>
+            <div class="arch-box analysis">
+                <div class="arch-box-name">Itki</div>
+                <div class="arch-box-code">propulsion</div>
+            </div>
+            <div class="arch-box analysis">
+                <div class="arch-box-name">Yapisal</div>
+                <div class="arch-box-code">structures</div>
+            </div>
+            <div class="arch-box analysis">
+                <div class="arch-box-name">Stealth</div>
+                <div class="arch-box-code">stealth</div>
+            </div>
+        </div>
+
+        <div class="arch-arrow">
+            <i data-lucide="arrow-down" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="arch-arrow-label">AeroResult, PropulsionResult, StructuralResult, StealthResult</div>
+
+        <!-- Layer 2: Integration Modules -->
+        <div class="arch-layer-label">Katman 2 — Entegrasyon Modulleri</div>
+        <div class="arch-row">
+            <div class="arch-box integration">
+                <div class="arch-box-name">Agirlik-Denge</div>
+                <div class="arch-box-code">weight_balance</div>
+            </div>
+            <div class="arch-box integration">
+                <div class="arch-box-name">Kontrol</div>
+                <div class="arch-box-code">control</div>
+            </div>
+            <div class="arch-box integration">
+                <div class="arch-box-name">Muharebe</div>
+                <div class="arch-box-code">combat</div>
+            </div>
+        </div>
+
+        <div class="arch-arrow">
+            <i data-lucide="arrow-down" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="arch-arrow-label">WeightResult, ControlResult, CombatScore</div>
+
+        <!-- Layer 3: Optimizer -->
+        <div class="arch-layer-label">Katman 3 — Optimizasyon</div>
+        <div class="arch-row">
+            <div class="arch-box optimizer">
+                <div class="arch-box-name">Optimizer</div>
+                <div class="arch-box-code">fitness, nsga2, de</div>
+            </div>
+        </div>
+
+        <div class="arch-arrow">
+            <i data-lucide="arrow-down" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="arch-arrow-label">OptimizationResult, Pareto Front</div>
+
+        <!-- Layer 4: Pipeline -->
+        <div class="arch-layer-label">Katman 4 — Pipeline</div>
+        <div class="arch-row">
+            <div class="arch-box pipeline-box">
+                <div class="arch-box-name">Pipeline</div>
+                <div class="arch-box-code">orchestration</div>
+            </div>
+        </div>
+
+        <div class="arch-arrow">
+            <i data-lucide="arrow-down" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="arch-arrow-label">Final outputs</div>
+
+        <!-- Layer 5: Outputs -->
+        <div class="arch-layer-label">Katman 5 — Cikti Modulleri</div>
+        <div class="arch-row">
+            <div class="arch-box output">
+                <div class="arch-box-name">DFM</div>
+                <div class="arch-box-code">uretilebilirlik</div>
+            </div>
+            <div class="arch-box output">
+                <div class="arch-box-name">Raporlama</div>
+                <div class="arch-box-code">reporting</div>
+            </div>
+            <div class="arch-box output">
+                <div class="arch-box-name">Dataset</div>
+                <div class="arch-box-code">export, csv</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Module List -->
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">Modul Listesi</div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>PBS Kodu</th>
+                    <th>Modul</th>
+                    <th>Faz</th>
+                    <th>Dosya</th>
+                    <th>LOC</th>
+                    <th>Bagimliliklar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for module in modules %}
+                <tr>
+                    <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-cyan);">{{ module.pbs_code }}</td>
+                    <td>
+                        <a href="{% url 'catalog:module_detail' module.pk %}" style="font-weight: 600; color: var(--text-primary); text-decoration: none;">
+                            {{ module.display_name }}
+                        </a>
+                    </td>
+                    <td><span class="badge badge-muted">Faz {{ module.phase.number }}</span></td>
+                    <td style="font-family: var(--font-mono);">{{ module.file_count }}</td>
+                    <td style="font-family: var(--font-mono);">{{ module.total_loc }}</td>
+                    <td style="font-size: 0.8rem; color: var(--text-muted);">
+                        {% if module.dependencies %}{{ module.dependencies }}{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted);">Modul verisi yuklenmedi.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ML Egitim Yonetimi — EBABIL FORCE{% endblock %}
+{% block topbar_title %}ML EGITIM YONETIMI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ebabil/css/wizard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">
+            <i data-lucide="brain" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--accent-cyan);"></i>
+            ML Egitim Planlari
+        </h2>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">{{ plans|length }} egitim plani &middot; Surrogate model egitim takibi</p>
+    </div>
+</div>
+
+<!-- Summary Metrics -->
+<div class="grid grid-4" style="margin-bottom: 1.5rem;">
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ plans|length }}">0</div>
+        <div class="metric-label">Toplam Plan</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ status_groups.completed|length }}">0</div>
+        <div class="metric-label">Tamamlanan</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ status_groups.training|length }}">0</div>
+        <div class="metric-label">Egitimde</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ status_groups.planned|length }}">0</div>
+        <div class="metric-label">Planlanan</div>
+    </div>
+</div>
+
+<!-- Kanban Board -->
+<div class="kanban-board">
+    <!-- Planned -->
+    <div class="kanban-column">
+        <div class="kanban-column-title">
+            Planlanmis
+            <span class="kanban-column-count">{{ status_groups.planned|length }}</span>
+        </div>
+        {% for plan in status_groups.planned %}
+        <div class="kanban-card">
+            <div class="kanban-card-name">{{ plan.name }}</div>
+            <div class="kanban-card-meta">
+                {{ plan.target_variable }}<br>
+                {{ plan.get_model_type_display }}
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:1rem;">Yok</div>
+        {% endfor %}
+    </div>
+
+    <!-- Collecting -->
+    <div class="kanban-column">
+        <div class="kanban-column-title">
+            Veri Toplaniyor
+            <span class="kanban-column-count">{{ status_groups.collecting|length }}</span>
+        </div>
+        {% for plan in status_groups.collecting %}
+        <div class="kanban-card">
+            <div class="kanban-card-name">{{ plan.name }}</div>
+            <div class="kanban-card-meta">
+                {{ plan.target_variable }}<br>
+                %{{ plan.data_readiness_pct }} hazir
+            </div>
+            <div class="progress-bar" style="margin-top:0.5rem;">
+                <div class="progress-bar-fill" style="width:{{ plan.data_readiness_pct }}%;"></div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:1rem;">Yok</div>
+        {% endfor %}
+    </div>
+
+    <!-- Ready -->
+    <div class="kanban-column">
+        <div class="kanban-column-title">
+            Verisi Hazir
+            <span class="kanban-column-count">{{ status_groups.ready|length }}</span>
+        </div>
+        {% for plan in status_groups.ready %}
+        <div class="kanban-card">
+            <div class="kanban-card-name">{{ plan.name }}</div>
+            <div class="kanban-card-meta">
+                {{ plan.target_variable }}<br>
+                {{ plan.current_sample_count }} / {{ plan.min_samples_required }}
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:1rem;">Yok</div>
+        {% endfor %}
+    </div>
+
+    <!-- Training -->
+    <div class="kanban-column">
+        <div class="kanban-column-title">
+            Egitim Yapiliyor
+            <span class="kanban-column-count">{{ status_groups.training|length }}</span>
+        </div>
+        {% for plan in status_groups.training %}
+        <div class="kanban-card">
+            <div class="kanban-card-name">{{ plan.name }}</div>
+            <div class="kanban-card-meta">
+                {{ plan.target_variable }}<br>
+                {{ plan.get_model_type_display }}
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:1rem;">Yok</div>
+        {% endfor %}
+    </div>
+
+    <!-- Completed -->
+    <div class="kanban-column">
+        <div class="kanban-column-title">
+            Tamamlandi
+            <span class="kanban-column-count">{{ status_groups.completed|length }}</span>
+        </div>
+        {% for plan in status_groups.completed %}
+        <div class="kanban-card">
+            <div class="kanban-card-name">{{ plan.name }}</div>
+            <div class="kanban-card-meta">
+                R2: {{ plan.best_r2_score|default:"-" }}<br>
+                MAE: {{ plan.best_mae|default:"-" }}
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:1rem;">Yok</div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Training Plans Detail Table -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div style="padding: 1.25rem 1.25rem 0.75rem;">
+        <h3 style="font-size: 0.8rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em;">
+            <i data-lucide="list" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+            Tum Egitim Planlari
+        </h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Oncelik</th>
+                <th>Plan Adi</th>
+                <th>Hedef Degisken</th>
+                <th>Model Tipi</th>
+                <th>Durum</th>
+                <th>Veri Hazirlik</th>
+                <th>En Iyi R2</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plan in plans %}
+            <tr>
+                <td style="font-family:var(--font-mono);text-align:center;">{{ plan.priority }}</td>
+                <td style="font-weight:600;">{{ plan.name }}</td>
+                <td style="font-family:var(--font-mono);font-size:0.78rem;">{{ plan.target_variable }}</td>
+                <td>
+                    <span class="badge badge-info">{{ plan.get_model_type_display }}</span>
+                </td>
+                <td>
+                    {% if plan.status == 'completed' %}
+                    <span class="badge badge-success">Tamamlandi</span>
+                    {% elif plan.status == 'training' %}
+                    <span class="badge badge-info">Egitimde</span>
+                    {% elif plan.status == 'ready' %}
+                    <span class="badge badge-warning">Hazir</span>
+                    {% elif plan.status == 'collecting' %}
+                    <span class="badge badge-warning">Veri Toplaniyor</span>
+                    {% elif plan.status == 'failed' %}
+                    <span class="badge badge-danger">Basarisiz</span>
+                    {% else %}
+                    <span class="badge badge-muted">Planlandi</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <div class="progress-bar" style="flex:1;">
+                            <div class="progress-bar-fill" style="width:{{ plan.data_readiness_pct }}%;"></div>
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.7rem;min-width:40px;text-align:right;">%{{ plan.data_readiness_pct }}</span>
+                    </div>
+                </td>
+                <td style="font-family:var(--font-mono);font-size:0.8rem;">
+                    {% if plan.best_r2_score %}{{ plan.best_r2_score }}{% else %}-{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recent Training Runs -->
+{% if recent_runs %}
+<div class="card" style="margin-top: 1.5rem;">
+    <div style="padding: 1.25rem 1.25rem 0.75rem;">
+        <h3 style="font-size: 0.8rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em;">
+            <i data-lucide="activity" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+            Son Egitim Calismalari
+        </h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Plan</th>
+                <th>Model</th>
+                <th>Durum</th>
+                <th>R2 Skor</th>
+                <th>MAE</th>
+                <th>Sure</th>
+                <th>Cihaz</th>
+                <th>Tarih</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in recent_runs %}
+            <tr>
+                <td style="font-weight:600;">{{ run.plan.name }}</td>
+                <td><span class="badge badge-info">{{ run.model_type }}</span></td>
+                <td>
+                    {% if run.status == 'completed' %}
+                    <span class="badge badge-success">Tamam</span>
+                    {% elif run.status == 'running' %}
+                    <span class="badge badge-info">Calisiyor</span>
+                    {% else %}
+                    <span class="badge badge-danger">Basarisiz</span>
+                    {% endif %}
+                </td>
+                <td style="font-family:var(--font-mono);">{{ run.r2_score|default:"-" }}</td>
+                <td style="font-family:var(--font-mono);">{{ run.mae|default:"-" }}</td>
+                <td style="font-family:var(--font-mono);font-size:0.78rem;">
+                    {% if run.training_time_s %}{{ run.training_time_s|floatformat:1 }}s{% else %}-{% endif %}
+                </td>
+                <td style="font-family:var(--font-mono);font-size:0.78rem;">{{ run.device }}</td>
+                <td style="font-family:var(--font-mono);font-size:0.75rem;">{{ run.started_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

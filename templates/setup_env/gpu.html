@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}GPU Durumu — EBABIL FORCE{% endblock %}
+{% block topbar_title %}GPU DURUMU{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gpu-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .gpu-count-badge {
+        font-family: var(--font-mono);
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent-cyan);
+    }
+    .gpu-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+        .gpu-cards { grid-template-columns: 1fr; }
+    }
+    .gpu-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    .gpu-card:hover {
+        border-color: var(--accent-cyan);
+        box-shadow: var(--glow-cyan);
+    }
+    .gpu-card::before {
+        content: '';
+        position: absolute;
+        top: -100%;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        animation: hud-scan 4s linear infinite;
+        opacity: 0.6;
+    }
+    .gpu-index {
+        font-family: var(--font-mono);
+        font-size: 3rem;
+        font-weight: 900;
+        color: rgba(0, 240, 255, 0.1);
+        position: absolute;
+        top: 0.5rem;
+        right: 1rem;
+        line-height: 1;
+    }
+    .gpu-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+    .gpu-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .gpu-stat {
+        text-align: center;
+    }
+    .gpu-stat-value {
+        font-family: var(--font-mono);
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--accent-cyan);
+        text-shadow: 0 0 10px var(--accent-cyan-dim);
+    }
+    .gpu-stat-label {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 0.25rem;
+    }
+    .gpu-source {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        margin-top: 1rem;
+        font-family: var(--font-mono);
+    }
+    .no-gpu {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    .no-gpu-icon {
+        color: var(--border-strong);
+        margin-bottom: 1rem;
+    }
+    .no-gpu-text {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+    .no-gpu-sub {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    .temp-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .temp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+    .temp-cool { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+    .temp-warm { background: var(--accent-amber); box-shadow: 0 0 6px var(--accent-amber); }
+    .temp-hot { background: var(--accent-red); box-shadow: 0 0 6px var(--accent-red); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gpu-header">
+    <div class="gpu-count-badge">{{ gpu_count }}</div>
+    <div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">
+            {% term "GPU" "GPU" %} Tespit Edildi
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">
+            {% if gpu_count > 0 %}
+            {% term "CUDA" "CUDA" %} destekli GPU'lar asagida listelenmistir.
+            {% else %}
+            Sistemde CUDA uyumlu GPU bulunamadi.
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if gpus %}
+<div class="gpu-cards">
+    {% for gpu in gpus %}
+    <div class="gpu-card">
+        <div class="gpu-index">#{{ gpu.index }}</div>
+        <div class="gpu-name">
+            <i data-lucide="monitor" style="width:18px;height:18px;vertical-align:middle;color:var(--accent-cyan);"></i>
+            {{ gpu.name }}
+        </div>
+        <div class="gpu-stats">
+            <div class="gpu-stat">
+                <div class="gpu-stat-value">{{ gpu.vram_display }}</div>
+                <div class="gpu-stat-label">{% term "VRAM" "VRAM" %}</div>
+            </div>
+            <div class="gpu-stat">
+                {% if gpu.temperature is not None %}
+                <div class="gpu-stat-value">
+                    <span class="temp-indicator">
+                        <span class="temp-dot {% if gpu.temperature < 50 %}temp-cool{% elif gpu.temperature < 80 %}temp-warm{% else %}temp-hot{% endif %}"></span>
+                    </span>
+                    {{ gpu.temperature }}
+                </div>
+                <div class="gpu-stat-label">Sicaklik (C)</div>
+                {% else %}
+                <div class="gpu-stat-value" style="color: var(--text-muted);">—</div>
+                <div class="gpu-stat-label">Sicaklik</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="gpu-source">Kaynak: {{ gpu.source }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card no-gpu">
+    <div class="no-gpu-icon">
+        <i data-lucide="monitor-x" style="width:64px;height:64px;"></i>
+    </div>
+    <div class="no-gpu-text">GPU TESPIT EDILEMEDI</div>
+    <div class="no-gpu-sub">
+        Sistemde CUDA uyumlu bir GPU bulunamadi. Optimizasyon CPU uzerinde calistirilabilir
+        ancak GPU ile onemli olcude hizlandirilabilir.<br><br>
+        <code style="font-size: 0.8rem; color: var(--accent-cyan);">nvidia-smi</code> komutuyla
+        GPU durumunu kontrol edebilir veya PyTorch CUDA destegini
+        <code style="font-size: 0.8rem; color: var(--accent-cyan);">pip install torch --index-url https://download.pytorch.org/whl/cu121</code>
+        ile kurabilirsiniz.
+    </div>
+</div>
+{% endif %}
+{% endblock %}

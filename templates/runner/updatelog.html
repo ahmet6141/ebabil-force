@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Guncelleme Gunlugu — EBABIL FORCE{% endblock %}
+{% block topbar_title %}GUNCELLEME GUNLUGU{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ebabil/css/wizard.css' %}">
+<style>
+.updatelog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.updatelog-stats {
+    display: flex;
+    gap: 1.5rem;
+}
+.updatelog-stat {
+    text-align: center;
+}
+.updatelog-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-cyan);
+}
+.updatelog-stat-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+/* Filters */
+.updatelog-filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.filter-chip {
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.filter-chip:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+}
+.filter-chip.active {
+    background: var(--accent-cyan);
+    color: var(--bg-base);
+    border-color: var(--accent-cyan);
+}
+.filter-search {
+    flex: 1;
+    min-width: 200px;
+    max-width: 300px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+}
+.filter-search::placeholder { color: var(--text-muted); }
+.filter-search:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+}
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-subtle);
+}
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+.timeline-dot {
+    position: absolute;
+    left: -1.65rem;
+    top: 0.75rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-base);
+}
+.timeline-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+}
+.timeline-card:hover {
+    border-color: var(--border-strong);
+}
+.timeline-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.timeline-version {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    background: rgba(137, 180, 250, 0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+.timeline-category {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.timeline-date {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+}
+.timeline-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+.timeline-desc {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    white-space: pre-line;
+}
+.timeline-modules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+}
+.module-tag {
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    background: rgba(137, 180, 250, 0.1);
+    color: var(--accent-blue);
+    font-family: 'JetBrains Mono', monospace;
+}
+.timeline-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+}
+.progress-bar-container {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-surface);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+.progress-bar-before {
+    position: absolute;
+    height: 100%;
+    background: var(--text-muted);
+    border-radius: 3px;
+    opacity: 0.4;
+}
+.progress-bar-after {
+    position: absolute;
+    height: 100%;
+    background: var(--accent-cyan);
+    border-radius: 3px;
+}
+.progress-label {
+    font-size: 0.65rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.progress-improvement {
+    font-size: 0.65rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-green);
+    font-weight: 700;
+}
+/* Pagination */
+.pagination-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+.pagination-bar a, .pagination-bar span {
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    text-decoration: none;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+.pagination-bar a:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+.pagination-bar .current { background: var(--accent-cyan); color: var(--bg-base); border-color: var(--accent-cyan); font-weight: 700; }
+/* Empty */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+}
+.empty-state i { margin-bottom: 1rem; color: var(--border-strong); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="updatelog-header">
+    <div>
+        <h2 style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">
+            <i data-lucide="clock" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--accent-cyan);"></i>
+            Guncelleme Gunlugu
+        </h2>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">
+            Proje gelistirme sureci ve yapilan iyilestirmeler
+        </p>
+    </div>
+    <div class="updatelog-stats">
+        <div class="updatelog-stat">
+            <div class="updatelog-stat-value">{{ total_updates }}</div>
+            <div class="updatelog-stat-label">Guncelleme</div>
+        </div>
+        <div class="updatelog-stat">
+            <div class="updatelog-stat-value">{{ latest_version }}</div>
+            <div class="updatelog-stat-label">Son Versiyon</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="updatelog-filters">
+    <a href="{% url 'runner:updatelog' %}" class="filter-chip {% if not filter_category %}active{% endif %}">Tumu</a>
+    {% for value, label in category_choices %}
+    <a href="{% url 'runner:updatelog' %}?category={{ value }}{% if filter_search %}&q={{ filter_search }}{% endif %}"
+       class="filter-chip {% if filter_category == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <input type="text" name="q" value="{{ filter_search }}" placeholder="Ara..." class="filter-search"
+           {% if filter_category %}data-category="{{ filter_category }}"{% endif %}>
+    {% if filter_category %}
+    <input type="hidden" name="category" value="{{ filter_category }}">
+    {% endif %}
+</form>
+
+<!-- Timeline -->
+{% if logs %}
+<div class="timeline">
+    {% for log in logs %}
+    <div class="timeline-item">
+        <div class="timeline-dot" style="background: {{ log.category_color }};"></div>
+        <div class="timeline-card">
+            <div class="timeline-card-header">
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span class="timeline-version">{{ log.version }}</span>
+                    <span class="timeline-category" style="background: {{ log.category_color }}20; color: {{ log.category_color }};">
+                        {{ log.get_category_display }}
+                    </span>
+                </div>
+                <span class="timeline-date">{{ log.created_at|date:"d M Y" }}</span>
+            </div>
+            <div class="timeline-title">{{ log.title_tr }}</div>
+            <div class="timeline-desc">{{ log.description_tr }}</div>
+
+            {% if log.affected_modules %}
+            <div class="timeline-modules">
+                {% for mod in log.affected_modules %}
+                <span class="module-tag">{{ mod }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if log.completion_after > 0 %}
+            <div class="timeline-progress">
+                <span class="progress-label">%{{ log.completion_before|floatformat:0 }}</span>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-before" style="width: {{ log.completion_before }}%;"></div>
+                    <div class="progress-bar-after" style="width: {{ log.completion_after }}%;"></div>
+                </div>
+                <span class="progress-label">%{{ log.completion_after|floatformat:0 }}</span>
+                {% if log.improvement_pct > 0 %}
+                <span class="progress-improvement">+{{ log.improvement_pct }}%</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="pagination-bar">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if filter_category %}&category={{ filter_category }}{% endif %}{% if filter_search %}&q={{ filter_search }}{% endif %}">Onceki</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="current">{{ num }}</span>
+        {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <a href="?page={{ num }}{% if filter_category %}&category={{ filter_category }}{% endif %}{% if filter_search %}&q={{ filter_search }}{% endif %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if filter_category %}&category={{ filter_category }}{% endif %}{% if filter_search %}&q={{ filter_search }}{% endif %}">Sonraki</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="inbox" style="width:48px;height:48px;display:block;margin:0 auto 1rem;"></i>
+    <p style="font-size: 0.85rem;">Henuz guncelleme kaydi bulunmuyor.</p>
+</div>
+{% endif %}
+{% endblock %}

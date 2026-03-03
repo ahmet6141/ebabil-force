@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ebabil_tags %}
+
+{% block title %}Sonuclar — EBABIL FORCE{% endblock %}
+{% block topbar_title %}OPTIMIZASYON SONUCLARI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .results-header h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+    .empty-state i {
+        margin-bottom: 1rem;
+        color: var(--border-strong);
+    }
+    .empty-state p {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+    .detail-link {
+        color: var(--accent-cyan);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: color 0.2s;
+    }
+    .detail-link:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+    }
+    .mono-val {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <h2>Tamamlanan Calisma Sonuclari</h2>
+</div>
+
+{% if results %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Calisma Adi</th>
+                <th>{% term "Pareto" "Pareto Boyutu" %}</th>
+                <th>En Iyi {% term "L/D" "L/D" %}</th>
+                <th>En Iyi Kutle</th>
+                <th>Sure</th>
+                <th>Tarih</th>
+                <th>Islem</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td style="color: var(--text-primary); font-weight: 600;">
+                    {{ result.run.name }}
+                </td>
+                <td>
+                    <span class="badge badge-info">{{ result.pareto_size }} tasarim</span>
+                </td>
+                <td class="mono-val">
+                    {% if result.best_l_over_d %}{{ result.best_l_over_d|floatformat:2 }}{% else %}—{% endif %}
+                </td>
+                <td class="mono-val">
+                    {% if result.best_mass_kg %}{{ result.best_mass_kg|floatformat:0 }} kg{% else %}—{% endif %}
+                </td>
+                <td class="mono-val">{{ result.elapsed_formatted }}</td>
+                <td class="mono-val" style="font-size: 0.8rem;">
+                    {{ result.created_at|date:"d.m.Y H:i" }}
+                </td>
+                <td>
+                    <a href="{% url 'results:detail' result.pk %}" class="detail-link">
+                        <i data-lucide="eye" style="width:14px;height:14px;vertical-align:middle;"></i>
+                        Detay
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state">
+    <i data-lucide="bar-chart-3" style="width: 48px; height: 48px;"></i>
+    <p>Henuz tamamlanmis bir optimizasyon sonucu bulunmuyor.</p>
+    <a href="{% url 'runner:configure' %}" class="btn btn-neon">
+        <i data-lucide="rocket" style="width:16px;height:16px;"></i>
+        OPTIMIZASYON BASLAT
+    </a>
+</div>
+{% endif %}
+{% endblock %}

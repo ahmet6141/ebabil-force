@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Veri Setleri — EBABIL FORCE{% endblock %}
+{% block topbar_title %}VERI SETI YONETIMI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ebabil/css/wizard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">
+            <i data-lucide="database" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--accent-cyan);"></i>
+            Veri Seti Kayitlari
+        </h2>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">
+            {{ dataset_count }} veri seti &middot; {{ total_rows }} toplam satir &middot; {{ total_size_mb }} MB
+        </p>
+    </div>
+</div>
+
+<!-- Summary Metrics -->
+<div class="grid grid-3" style="margin-bottom: 1.5rem;">
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ dataset_count }}">0</div>
+        <div class="metric-label">Veri Seti</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" data-target="{{ total_rows }}">0</div>
+        <div class="metric-label">Toplam Satir</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ total_size_mb }} MB</div>
+        <div class="metric-label">Toplam Boyut</div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div style="padding: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i data-lucide="search" style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);"></i>
+            <input type="text" class="form-input" style="width:100%;padding-left:2rem;" placeholder="Veri seti ara..."
+                   id="dataset-search" value="{{ filter_search }}">
+        </div>
+        <select class="form-input" id="filter-type" style="min-width: 180px;">
+            <option value="">Tum Tipler</option>
+            <option value="optimization" {% if filter_type == "optimization" %}selected{% endif %}>Optimizasyon Calismasi</option>
+            <option value="exploration" {% if filter_type == "exploration" %}selected{% endif %}>Tasarim Uzayi Taramasi</option>
+            <option value="validation" {% if filter_type == "validation" %}selected{% endif %}>Dogrulama</option>
+            <option value="benchmark" {% if filter_type == "benchmark" %}selected{% endif %}>Benchmark</option>
+        </select>
+    </div>
+</div>
+
+<!-- Dataset Table -->
+{% if datasets %}
+<div class="card">
+    <table class="data-table" id="dataset-table">
+        <thead>
+            <tr>
+                <th>Isim</th>
+                <th>Tip</th>
+                <th>Satir</th>
+                <th>Sutun</th>
+                <th>Gecerli</th>
+                <th>Fizibilite</th>
+                <th>Boyut</th>
+                <th>Senaryo</th>
+                <th>Tarih</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ds in datasets %}
+            <tr>
+                <td style="font-weight:600;">
+                    <i data-lucide="file-spreadsheet" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:0.4rem;color:var(--accent-cyan);"></i>
+                    {{ ds.name }}
+                </td>
+                <td>
+                    {% if ds.dataset_type == 'optimization' %}
+                    <span class="badge badge-info">Optimizasyon</span>
+                    {% elif ds.dataset_type == 'exploration' %}
+                    <span class="badge badge-success">Tasarim Uzayi</span>
+                    {% elif ds.dataset_type == 'validation' %}
+                    <span class="badge badge-warning">Dogrulama</span>
+                    {% else %}
+                    <span class="badge badge-muted">Benchmark</span>
+                    {% endif %}
+                </td>
+                <td style="font-family:var(--font-mono);">{{ ds.n_rows|floatformat:0 }}</td>
+                <td style="font-family:var(--font-mono);">{{ ds.n_columns }}</td>
+                <td style="font-family:var(--font-mono);">{{ ds.n_valid_rows|floatformat:0 }}</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <div class="progress-bar" style="width:60px;">
+                            <div class="progress-bar-fill" style="width:{{ ds.feasibility_ratio }}%;"></div>
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.7rem;">%{{ ds.feasibility_ratio }}</span>
+                    </div>
+                </td>
+                <td style="font-family:var(--font-mono);font-size:0.78rem;">{{ ds.file_size_display }}</td>
+                <td style="font-size:0.78rem;">
+                    {% if ds.scenario %}{{ ds.scenario.name_tr }}{% else %}-{% endif %}
+                </td>
+                <td style="font-family:var(--font-mono);font-size:0.75rem;">{{ ds.created_at|date:"d.m.Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i data-lucide="inbox"></i>
+        <p>Henuz kayitli veri seti bulunmuyor.</p>
+        <p style="font-size:0.75rem;">Optimizasyon calismalari tamamlandiginda veri setleri otomatik olarak burada listelenecektir.</p>
+        <a href="{% url 'runner:configure' %}" class="btn btn-primary" style="font-size:0.78rem;">
+            <i data-lucide="rocket" style="width:14px;height:14px;"></i>
+            Ilk Calismaya Basla
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var searchInput = document.getElementById('dataset-search');
+    var typeSelect = document.getElementById('filter-type');
+
+    function applyFilters() {
+        var q = searchInput.value.toLowerCase();
+        var type = typeSelect.value;
+
+        var params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (type) params.set('type', type);
+
+        var url = window.location.pathname;
+        if (params.toString()) url += '?' + params.toString();
+        window.location.href = url;
+    }
+
+    typeSelect.addEventListener('change', applyFilters);
+
+    var debounceTimer;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(applyFilters, 600);
+    });
+});
+</script>
+{% endblock %}

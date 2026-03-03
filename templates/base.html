@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EBABIL FORCE{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="{% static 'ebabil/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'ebabil/css/hud.css' %}">
+    {% block extra_css %}{% endblock %}
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        {% include "components/sidebar.html" %}
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-title">{% block topbar_title %}EBABIL FORCE{% endblock %}</div>
+                <div class="topbar-meta">
+                    <span>AE-UCAV v1.0</span>
+                    <span style="margin: 0 0.5rem; color: var(--border-strong);">|</span>
+                    <span>{% now "d M Y H:i" %}</span>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content fade-in">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Lucide icons init -->
+    <script>lucide.createIcons();</script>
+
+    <!-- Main JS -->
+    <script src="{% static 'ebabil/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load ebabil_tags %}
+
+{% block title %}Gelistirme Fazlari — EBABIL FORCE{% endblock %}
+{% block topbar_title %}Gelistirme Fazlari{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+        Gelistirme Fazlari
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Projenin 9 fazli gelistirme sureci. Her faz bagimsiz audit ve dogrulamadan gecmistir.
+    </p>
+</div>
+
+<div class="grid grid-3">
+    {% for phase in phases %}
+    <a href="{% url 'catalog:phase_detail' phase.number %}" style="text-decoration: none;">
+        <div class="phase-card">
+            <div class="phase-number">{{ phase.number }}</div>
+            <div style="margin-bottom: 0.75rem;">
+                {% if phase.status == "completed" %}
+                <span class="badge badge-success">Tamamlandi</span>
+                {% elif phase.status == "in_progress" %}
+                <span class="badge badge-warning">Devam Ediyor</span>
+                {% else %}
+                <span class="badge badge-muted">Planli</span>
+                {% endif %}
+            </div>
+            <div class="phase-name">Faz {{ phase.number }}: {{ phase.name }}</div>
+            <div class="phase-desc">{{ phase.description|truncatewords:25 }}</div>
+            <div class="phase-meta">
+                {% if phase.constraint_range %}
+                <span>
+                    <i data-lucide="shield" style="width: 12px; height: 12px; display: inline;"></i>
+                    {{ phase.constraint_range }}
+                </span>
+                {% endif %}
+                <span>
+                    <i data-lucide="check-circle" style="width: 12px; height: 12px; display: inline;"></i>
+                    {{ phase.constraint_count }} kisit
+                </span>
+                <span>
+                    <i data-lucide="test-tube" style="width: 12px; height: 12px; display: inline;"></i>
+                    {{ phase.test_count }} test
+                </span>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <p style="color: var(--text-muted); text-align: center;">Henuz faz verisi yuklenmedi.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
